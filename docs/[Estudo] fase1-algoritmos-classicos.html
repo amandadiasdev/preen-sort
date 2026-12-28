@@ -1,0 +1,1379 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fase 1 | Os 5 algoritmos clássicos de ordenação</title>
+<meta name="description" content="Guia interativo dos 5 algoritmos clássicos de ordenação (Bubble, Selection, Insertion, Merge e Quick) com animação passo a passo e o código do professor explicado linha a linha.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#f5f7fb; --surface:#fff; --ink:#182338; --muted:#5a6880; --line:#dde3ee;
+  --blue:#2447c9; --blue-l:#eaefff;
+  --mint:#0a6b50; --mint-l:#e4f5ed;
+  --amber:#9a5405; --amber-l:#fff2dc;
+  --red:#b02a3a; --red-l:#ffe9ec;
+  --violet:#5b32a8; --violet-l:#f1eaff;
+  --radius:14px;
+  font-family:"Fira Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.6;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink)}
+h1,h2,h3,h4,p,ul,ol{margin-top:0}
+h1{font-size:clamp(1.7rem,3.2vw,2.4rem);line-height:1.15;letter-spacing:-.03em;margin-bottom:10px;font-weight:700}
+h2{font-size:1.35rem;letter-spacing:-.015em;margin-bottom:12px}
+h3{font-size:1.05rem;margin-bottom:8px}
+p{margin-bottom:12px}
+code,pre,.mono{font-family:"Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace}
+a{color:var(--blue)}
+button,input,select{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);padding:8px 14px;font-weight:600}
+button:hover:not(:disabled){background:var(--blue-l);border-color:#b6c4f2}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button.primary:hover:not(:disabled){background:#17359e;color:#fff}
+input,select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink);max-width:100%}
+:focus-visible{outline:3px solid #d78b12;outline-offset:3px}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+header.top{background:linear-gradient(160deg,#142139,#25407c);color:#fff;padding:34px 0 26px}
+header.top .wrap{max-width:1180px}
+header.top p{color:#c9d6f2;margin-bottom:0;max-width:70ch}
+.kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;font-weight:600;color:#9fb6e8;margin-bottom:8px}
+
+nav.tabs{position:sticky;top:0;z-index:30;background:rgba(245,247,251,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:9px;padding-bottom:9px}
+nav.tabs button{white-space:nowrap;border-radius:999px;padding:7px 14px;font-weight:600;font-size:.93rem}
+nav.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+main{padding:26px 0 70px}
+.panel[hidden]{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px}
+.card h2:last-child,.card p:last-child,.card ul:last-child{margin-bottom:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+
+.tag{display:inline-block;font-size:.76rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid transparent}
+.t-blue{background:var(--blue-l);color:var(--blue)}
+.t-mint{background:var(--mint-l);color:var(--mint)}
+.t-amber{background:var(--amber-l);color:var(--amber)}
+.t-red{background:var(--red-l);color:var(--red)}
+.t-violet{background:var(--violet-l);color:var(--violet)}
+
+.note{border-left:4px solid var(--blue);background:var(--blue-l);padding:12px 14px;border-radius:0 10px 10px 0;margin-bottom:14px}
+.note.warn{border-color:var(--amber);background:var(--amber-l)}
+.note.good{border-color:var(--mint);background:var(--mint-l)}
+
+/* ---------- laboratório ---------- */
+.lab-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.lab-emoji{font-size:2.3rem;line-height:1}
+.lab-title{font-size:1.5rem;font-weight:700;letter-spacing:-.02em}
+.lab-sub{color:var(--muted);margin-bottom:0}
+
+.lab{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;align-items:start}
+@media(max-width:1000px){.lab{grid-template-columns:1fr}}
+
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.controls label{font-size:.85rem;color:var(--muted);font-weight:600}
+.controls .sep{flex:1 1 100%;height:0}
+
+.viz{background:#fbfcfe;border:1px solid var(--line);border-radius:12px;padding:16px 12px 12px;min-height:190px;overflow-x:auto}
+.row{display:flex;gap:6px;align-items:flex-end;justify-content:center;min-height:150px}
+.cell{width:46px;flex:0 0 46px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;border-radius:7px 7px 3px 3px;background:#cdd8ee;border:2px solid #b7c6e6;color:#182338;display:flex;align-items:flex-end;justify-content:center;font-weight:700;font-size:.9rem;padding-bottom:3px;transition:height .18s ease,background .18s ease,border-color .18s ease}
+.idx{font-size:.7rem;color:var(--muted)}
+.cell.cmp .bar{background:#ffe2b0;border-color:var(--amber)}
+.cell.swap .bar{background:#ffc9d1;border-color:var(--red)}
+.cell.ok .bar{background:#cfeddf;border-color:var(--mint)}
+.cell.sorted .bar{background:#d9f0e5;border-color:#7cc6a8}
+.cell.pivot .bar{background:#e2d3ff;border-color:var(--violet)}
+.cell.hole .bar{background:repeating-linear-gradient(45deg,#eee,#eee 6px,#fff 6px,#fff 12px);border-style:dashed;border-color:#b9c2d2;color:#a6b0c2}
+.cell.out .bar{opacity:.35}
+.cell.pt .idx{color:var(--blue);font-weight:700}
+
+.aux{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-size:.85rem}
+.auxrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.auxrow b{min-width:74px;color:var(--muted);font-weight:600}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:30px;padding:0 8px;border-radius:8px;background:#eef2f9;border:1px solid var(--line);font-weight:700;font-family:"Fira Code",monospace;font-size:.85rem}
+.chip.head{background:#ffe2b0;border-color:var(--amber)}
+.chip.taken{opacity:.35}
+.chip.new{background:#cfeddf;border-color:var(--mint)}
+
+.counters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.counter{flex:1 1 130px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 12px}
+.counter .n{font-size:1.35rem;font-weight:700;line-height:1.1;font-family:"Fira Code",monospace}
+.counter .l{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+
+.narr{background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:0 11px 11px 0;padding:11px 14px;min-height:64px}
+.narr .step{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:3px}
+.narr .msg{font-weight:500}
+
+.progress{height:6px;background:#e6ebf5;border-radius:999px;overflow:hidden;margin:10px 0 4px}
+.progress i{display:block;height:100%;background:var(--blue);width:0;transition:width .12s linear}
+
+/* ---------- código ---------- */
+.codewrap{background:#111a2b;border-radius:12px;overflow:hidden;border:1px solid #1d2b45}
+.codewrap .bar-top{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:#0c1422;color:#9fb0cd;font-size:.8rem;font-weight:600}
+pre.code{margin:0;padding:10px 0;overflow:auto;max-height:440px;font-size:.83rem;line-height:1.62;color:#dce6f7;scroll-behavior:smooth}
+pre.code .ln{display:flex;padding:0 14px;white-space:pre}
+pre.code .ln.hl{background:#24406f}
+pre.code .ln.hl .num{color:#ffd479}
+pre.code .num{flex:0 0 40px;color:#5b6f92;user-select:none;text-align:right;padding-right:14px}
+.kw{color:#ff9ec8}.bi{color:#8fd0ff}.num2{color:#ffcb6b}.cm{color:#7a8ba8;font-style:italic}
+.linenote{background:#0c1422;color:#cfe0f8;padding:11px 14px;font-size:.85rem;border-top:1px solid #1d2b45;min-height:58px}
+.linenote b{color:#ffd479}
+
+details.acc{border:1px solid var(--line);border-radius:11px;background:#fff;margin-bottom:8px}
+details.acc>summary{cursor:pointer;padding:11px 14px;font-weight:600;list-style:none}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary:before{content:"▸ ";color:var(--blue)}
+details.acc[open]>summary:before{content:"▾ "}
+details.acc .body{padding:0 14px 13px}
+
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef2f9;font-weight:600}
+td.mono,th.mono{font-family:"Fira Code",monospace}
+.tbl-scroll{overflow-x:auto}
+
+.bars-cmp{display:flex;flex-direction:column;gap:8px}
+.bars-cmp .line{display:grid;grid-template-columns:132px 1fr 92px;gap:10px;align-items:center;font-size:.88rem}
+.bars-cmp .track{background:#eef2f9;border-radius:999px;height:20px;overflow:hidden}
+.bars-cmp .fill{height:100%;border-radius:999px;background:var(--blue)}
+.bars-cmp .fill.m{background:var(--amber)}
+.bars-cmp .val{text-align:right;font-family:"Fira Code",monospace;font-weight:600}
+
+.small{font-size:.85rem;color:var(--muted)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:13px;height:13px;border-radius:4px;display:inline-block;border:2px solid}
+.lg-cmp{background:#ffe2b0;border-color:var(--amber)}
+.lg-swap{background:#ffc9d1;border-color:var(--red)}
+.lg-sorted{background:#d9f0e5;border-color:#7cc6a8}
+.lg-pivot{background:#e2d3ff;border-color:var(--violet)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="kicker">Trabalho Prático 1 · Fase 1 do plano de ação</div>
+    <h1>Os 5 algoritmos clássicos, explicados de verdade</h1>
+    <p>Bubble, Selection, Insertion, Merge e Quick Sort. Aqui você vê cada um <b>andando passo a passo</b>, com o
+    <b>código do professor</b> (<span class="mono">codigo/python/classical.py</span>) acendendo a linha que está rodando naquele instante.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Seções">
+  <div class="wrap" id="tabs"></div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<!-- ================= INTRO ================= -->
+<section class="panel" id="p-intro">
+  <div class="card">
+    <h2>Ordenar é só isto: colocar as cartas em ordem</h2>
+    <p>Imagine que você tem <b>10 cartas embaralhadas</b> na mesa, cada uma com um número. Ordenar é deixá-las
+    da menor para a maior. Você consegue fazer isso em segundos porque enxerga todas de uma vez.</p>
+    <p><b>O computador não enxerga o vetor inteiro.</b> Ele é como uma pessoa vendada que só pode fazer duas coisas:</p>
+    <div class="grid2">
+      <div class="note">
+        <b>1. Comparar duas cartas</b><br>
+        "A carta da posição 3 é maior que a da posição 4?" A resposta é só sim ou não.
+      </div>
+      <div class="note warn">
+        <b>2. Mover uma carta de lugar</b><br>
+        Pegar o que está numa posição e escrever em outra. Uma troca entre duas posições custa <b>2 movimentações</b>.
+      </div>
+    </div>
+    <p>Um algoritmo de ordenação é apenas <b>uma receita de quando comparar e quando mover</b>. Todos os cinco chegam
+    no mesmo resultado final. A diferença está em <b>quantas comparações e movimentações</b> cada um gasta no caminho.</p>
+    <div class="note good">
+      <b>Por que contar comparações e movimentações, e não segundos?</b> Segundos mudam se o seu computador estiver
+      ocupado, se for outro processador ou outra linguagem. O número de comparações e movimentações é sempre o mesmo
+      para a mesma entrada. É por isso que o <span class="mono">classical.py</span> do professor devolve
+      <span class="mono">(lista_ordenada, comparacoes, movimentacoes)</span>: são as duas "moedas" com que se paga uma ordenação.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>As duas grandes famílias</h2>
+    <div class="grid2">
+      <div>
+        <h3><span class="tag t-amber">Força bruta organizada</span></h3>
+        <p class="small">Bubble, Selection e Insertion. Cada um varre o vetor várias vezes, comparando vizinhos ou
+        procurando o menor. São <b>fáceis de entender</b> e <b>lentos quando o vetor cresce</b>: dobrar o tamanho
+        deixa o trabalho cerca de <b>4 vezes maior</b> (isso é o O(n²)).</p>
+      </div>
+      <div>
+        <h3><span class="tag t-blue">Dividir para conquistar</span></h3>
+        <p class="small">Merge e Quick. Em vez de encarar o problema inteiro, eles <b>quebram o vetor em pedaços
+        menores</b>, resolvem os pedacinhos e juntam. Dobrar o tamanho aumenta o trabalho só um pouco mais que o
+        dobro (isso é o O(n log n)).</p>
+      </div>
+    </div>
+    <p style="margin-top:12px">Analogia rápida: procurar um nome numa lista de 1000 pessoas lendo uma por uma é a
+    primeira família. Abrir a lista no meio e descartar metade é a segunda. <i>O limite da analogia:</i> ordenar é
+    mais caro que buscar, porque você precisa <b>arrumar</b> tudo, não só <b>achar</b> um item.</p>
+  </div>
+
+  <div class="card">
+    <h2>Como usar este guia</h2>
+    <ol>
+      <li>Escolha um algoritmo na barra de cima.</li>
+      <li>Aperte <b>▶ Rodar</b> e acompanhe: a barra amarela é uma <b>comparação</b>, a vermelha é uma <b>troca</b>,
+      a verde é uma posição <b>já resolvida</b>.</li>
+      <li>Olhe o painel de código à direita: a linha destacada é <b>exatamente a linha do arquivo do professor</b>
+      que está executando naquele passo.</li>
+      <li>Use <b>◀ ▶</b> para andar passo a passo devagar, e as setas do teclado também funcionam.</li>
+      <li>Depois vá na <b>Arena</b> para ver os cinco disputando o mesmo vetor.</li>
+    </ol>
+    <p class="small" style="margin-bottom:0">Todo o código mostrado foi copiado de
+    <span class="mono">TP1-Codigos-e-Benchmarks/codigo/python/classical.py</span>, com os números de linha reais do arquivo.</p>
+  </div>
+</section>
+
+<!-- ================= LAB ================= -->
+<section class="panel" id="p-lab" hidden>
+  <div class="card" style="padding-bottom:14px">
+    <div class="lab-head">
+      <span class="lab-emoji" id="labEmoji">🫧</span>
+      <div>
+        <div class="lab-title" id="labTitle">Bubble Sort</div>
+        <p class="lab-sub" id="labSub"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="card" style="margin-bottom:0">
+      <h3>A história para entender</h3>
+      <p id="labStory" style="margin-bottom:0"></p>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <h3>Como ele pensa, em 4 frases</h3>
+      <ol id="labIdea" style="margin-bottom:0;padding-left:20px"></ol>
+    </div>
+  </div>
+
+  <div class="lab">
+    <!-- coluna esquerda: simulação -->
+    <div class="card" style="margin-bottom:0">
+      <h3>Simulação</h3>
+      <div class="controls">
+        <label for="preset">Cenário</label>
+        <select id="preset">
+          <option value="random">Aleatório</option>
+          <option value="sorted">Já ordenado</option>
+          <option value="reverse">Ordem inversa</option>
+          <option value="dups">Com repetidos</option>
+          <option value="almost">Quase ordenado</option>
+          <option value="one">Um elemento</option>
+          <option value="empty">Vazio</option>
+        </select>
+        <label for="size">n</label>
+        <input id="size" type="number" min="0" max="14" value="8" style="width:64px">
+        <button id="gen">Gerar</button>
+        <span class="sep"></span>
+        <label for="custom">ou digite</label>
+        <input id="custom" type="text" placeholder="ex.: 5, 3, 9, 1" style="flex:1 1 200px">
+        <button id="useCustom">Usar</button>
+      </div>
+
+      <div class="viz">
+        <div class="row" id="row"></div>
+        <div class="aux" id="aux"></div>
+      </div>
+      <div class="legend">
+        <span><i class="lg-cmp"></i> comparando</span>
+        <span><i class="lg-swap"></i> movendo/trocando</span>
+        <span><i class="lg-sorted"></i> posição já resolvida</span>
+        <span><i class="lg-pivot"></i> pivô (Quick Sort)</span>
+      </div>
+
+      <div class="progress"><i id="prog"></i></div>
+      <div class="controls" style="margin-top:8px">
+        <button id="first" title="Início">⏮</button>
+        <button id="prev" title="Passo anterior">◀</button>
+        <button id="play" class="primary">▶ Rodar</button>
+        <button id="next" title="Próximo passo">▶</button>
+        <button id="last" title="Fim">⏭</button>
+        <label for="speed" style="margin-left:6px">Velocidade</label>
+        <input id="speed" type="range" min="1" max="10" value="6" style="width:110px">
+      </div>
+
+      <div class="counters">
+        <div class="counter"><div class="n" id="cComp">0</div><div class="l">Comparações</div></div>
+        <div class="counter"><div class="n" id="cMove">0</div><div class="l">Movimentações</div></div>
+        <div class="counter"><div class="n" id="cStep">0/0</div><div class="l">Passo</div></div>
+      </div>
+
+      <div class="narr">
+        <div class="step" id="nStep">Pronto para começar</div>
+        <div class="msg" id="nMsg">Escolha um cenário e aperte Rodar.</div>
+      </div>
+    </div>
+
+    <!-- coluna direita: código -->
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="codewrap">
+        <div class="bar-top">
+          <span id="codeFile">classical.py</span>
+          <span id="codeLine">linha —</span>
+        </div>
+        <pre class="code" id="code"></pre>
+        <div class="linenote" id="lineNote">A linha que está rodando aparece destacada aqui enquanto a simulação anda.</div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <h3>Custo deste algoritmo</h3>
+        <div class="tbl-scroll">
+          <table id="cxTable"></table>
+        </div>
+        <div id="cxNotes" style="margin-top:12px"></div>
+      </div>
+
+      <div id="labExtras"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ARENA ================= -->
+<section class="panel" id="p-arena" hidden>
+  <div class="card">
+    <h2>Arena: os cinco no mesmo vetor</h2>
+    <p>Mesmo vetor de entrada, cinco receitas diferentes. Aqui fica claro que <b>não existe "o melhor algoritmo"</b>:
+    existe o melhor algoritmo <b>para aquele cenário</b>.</p>
+    <div class="controls">
+      <label for="aPreset">Cenário</label>
+      <select id="aPreset">
+        <option value="random">Aleatório</option>
+        <option value="sorted">Já ordenado</option>
+        <option value="reverse">Ordem inversa</option>
+        <option value="dups">Com repetidos</option>
+        <option value="almost">Quase ordenado</option>
+        <option value="one">Um elemento</option>
+        <option value="empty">Vazio</option>
+      </select>
+      <label for="aSize">n</label>
+      <input id="aSize" type="number" min="0" max="200" value="10" style="width:74px">
+      <button id="aGen" class="primary">Disputar</button>
+      <span class="sep"></span>
+      <label for="aCustom">ou digite</label>
+      <input id="aCustom" type="text" placeholder="ex.: 4, 8, 1, 1, 6" style="flex:1 1 220px">
+      <button id="aUse">Usar</button>
+    </div>
+    <p class="small mono" id="aInput" style="margin-bottom:0"></p>
+  </div>
+
+  <div class="card">
+    <h3>Comparações</h3>
+    <div class="bars-cmp" id="aComp"></div>
+    <h3 style="margin-top:18px">Movimentações</h3>
+    <div class="bars-cmp" id="aMove"></div>
+  </div>
+
+  <div class="card">
+    <h3>Placar completo</h3>
+    <div class="tbl-scroll"><table id="aTable"></table></div>
+    <div id="aInsight" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- ================= MAPA ================= -->
+<section class="panel" id="p-mapa" hidden>
+  <div class="card">
+    <h2>Mapa geral dos cinco</h2>
+    <div class="tbl-scroll">
+      <table>
+        <tr>
+          <th>Algoritmo</th><th>Ideia em uma frase</th><th class="mono">Melhor</th><th class="mono">Médio</th>
+          <th class="mono">Pior</th><th>Memória extra</th><th>Estável?</th>
+        </tr>
+        <tr>
+          <td><b>Bubble</b></td><td>Empurra o maior para o fim, trocando vizinhos.</td>
+          <td class="mono">O(n)</td><td class="mono">O(n²)</td><td class="mono">O(n²)</td><td>O(1)</td><td>Sim</td>
+        </tr>
+        <tr>
+          <td><b>Selection</b></td><td>Procura o menor do resto e o traz para a frente.</td>
+          <td class="mono">O(n²)</td><td class="mono">O(n²)</td><td class="mono">O(n²)</td><td>O(1)</td><td>Não</td>
+        </tr>
+        <tr>
+          <td><b>Insertion</b></td><td>Encaixa cada carta nova no lugar certo da mão já ordenada.</td>
+          <td class="mono">O(n)</td><td class="mono">O(n²)</td><td class="mono">O(n²)</td><td>O(1)</td><td>Sim</td>
+        </tr>
+        <tr>
+          <td><b>Merge</b></td><td>Divide no meio, ordena as metades e funde as duas.</td>
+          <td class="mono">O(n log n)</td><td class="mono">O(n log n)</td><td class="mono">O(n log n)</td><td>O(n)</td><td>Sim</td>
+        </tr>
+        <tr>
+          <td><b>Quick</b></td><td>Escolhe um pivô e joga menores à esquerda, maiores à direita.</td>
+          <td class="mono">O(n log n)</td><td class="mono">O(n log n)</td><td class="mono">O(n²)</td><td>O(log n) pilha</td><td>Não</td>
+        </tr>
+      </table>
+    </div>
+    <p class="small" style="margin-top:10px;margin-bottom:0">As complexidades acima são as declaradas nos próprios
+    docstrings de <span class="mono">classical.py</span> (linhas 12, 37, 61, 90 e 142).</p>
+  </div>
+
+  <div class="card">
+    <h2>O que "O(n²)" e "O(n log n)" significam na prática</h2>
+    <p>Pense em <b>quantas comparações</b> cada família faz. Não decore fórmula, olhe os números crescerem:</p>
+    <div class="tbl-scroll"><table id="growth"></table></div>
+    <div class="note warn" style="margin-top:14px">
+      <b>Leia a última linha.</b> Com 10 mil itens, a família quadrática faz dezenas de milhões de comparações,
+      enquanto a família "dividir para conquistar" faz algumas centenas de milhares. É a diferença entre
+      <b>segundos e horas</b> quando o vetor cresce.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Estabilidade: por que isso importa no TP1</h2>
+    <p>Um algoritmo é <b>estável</b> quando dois itens de mesmo valor terminam <b>na mesma ordem relativa</b> em que
+    começaram.</p>
+    <p>Imagine uma lista de alunos já ordenada por nome, e agora você ordena por nota:</p>
+    <div class="grid2">
+      <div class="note good">
+        <b>Estável (Insertion, Merge, Bubble)</b><br>
+        <span class="mono">Ana 7 · Bruno 7</span> continuam nessa ordem. O trabalho anterior (ordem alfabética) é preservado.
+      </div>
+      <div class="note warn">
+        <b>Não estável (Selection, Quick)</b><br>
+        <span class="mono">Bruno 7 · Ana 7</span> pode acontecer. As trocas "por cima de longas distâncias" embaralham empates.
+      </div>
+    </div>
+    <p style="margin-bottom:0">No Merge Sort do professor, a estabilidade vem de um detalhe minúsculo na
+    <b>linha 114</b>: <span class="mono">if left[i] &lt;= right[j]</span>. Esse <span class="mono">&lt;=</span> faz o
+    empate ser resolvido a favor da metade da <b>esquerda</b>, que é a que vinha antes. Se fosse
+    <span class="mono">&lt;</span>, o Merge deixaria de ser estável.</p>
+  </div>
+
+  <div class="card">
+    <h2>Detalhes do repositório que valem atenção</h2>
+    <div class="note">
+      <b>Merge Sort: Python e C++ não dão os mesmos números.</b><br>
+      Em <span class="mono">python/classical.py</span> o merge constrói uma lista nova (<span class="mono">merged.append</span>),
+      contando <b>1 movimentação por elemento inserido</b>. Em <span class="mono">cpp/classical.cpp</span> o merge usa um
+      vetor <span class="mono">temp</span> e depois <b>copia tudo de volta</b> para o vetor original, contando movimentações
+      também nessa cópia de volta. Resultado medido com o vetor <span class="mono">[1..10]</span>:
+      <b>Python 34 movimentações, C++ 68</b>, exatamente o dobro.<br><br>
+      Há uma segunda diferença, mais sutil: em pedaços de <b>tamanho ímpar</b>, o Python
+      (<span class="mono">mid = len(lst) // 2</span>) dá o elemento extra para a metade da <b>direita</b>, enquanto o C++
+      (<span class="mono">mid = left + (right - left) / 2</span>, com índices inclusivos) dá para a <b>esquerda</b>. Cortes
+      diferentes produzem fusões diferentes, então até o número de <b>comparações</b> muda: no vetor
+      <span class="mono">[1..10]</span> já ordenado, Python conta 15 e C++ conta 19.<br><br>
+      Nada disso é bug: são convenções de implementação. Mas significa que <b>você nunca deve comparar o número do
+      Python com o do C++</b>. Escolha uma linguagem por experimento e mantenha.
+    </div>
+    <div class="note warn">
+      <b>Quick Sort: as 3 comparações fixas da mediana de três.</b><br>
+      Nas linhas 155 e seguintes, o código soma <span class="mono">comps += 3</span> de uma vez, antes dos três
+      <span class="mono">if</span>. Ou seja, toda chamada recursiva paga 3 comparações fixas, mesmo em pedaços pequenos.
+      Isso infla o total de comparações do Quick em vetores pequenos, e explica por que, com n = 10, ele às vezes perde
+      do Insertion na Arena.
+    </div>
+    <div class="note good">
+      <b>Bubble Sort: a parada antecipada.</b><br>
+      A variável <span class="mono">swapped</span> (linhas 21, 27, 28) é o que transforma o pior caso O(n²) em um
+      melhor caso O(n). Sem ela, o Bubble faria todas as passadas mesmo num vetor já ordenado. Teste o cenário
+      "Já ordenado" na aba do Bubble para ver a diferença.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Para onde isso leva no TP1</h2>
+    <p>A Fase 1 do seu plano de ação existe para você conseguir responder, com segurança, três perguntas que vão
+    aparecer na defesa do trabalho:</p>
+    <ol>
+      <li><b>Qual estrutura de custo você está atacando?</b> Comparações demais, movimentações demais, ou memória extra?</li>
+      <li><b>Qual invariante o seu algoritmo mantém?</b> Todos os cinco clássicos têm um: "o sufixo está ordenado"
+      (Bubble/Selection), "o prefixo está ordenado" (Insertion), "cada pedaço devolvido está ordenado" (Merge),
+      "à esquerda do pivô só há menores" (Quick).</li>
+      <li><b>Em que cenário a sua ideia ganha, e em qual ela perde?</b> Nenhum dos cinco ganha em tudo, e o seu
+      também não vai ganhar.</li>
+    </ol>
+    <p style="margin-bottom:0" class="small">Próximo passo do plano: montar o sandbox de cenários representativos (Fase 2).</p>
+  </div>
+</section>
+
+</div>
+</main>
+
+<script>
+"use strict";
+
+/* ==========================================================
+   1. CÓDIGO-FONTE REAL (copiado de codigo/python/classical.py)
+   ========================================================== */
+const SRC = {
+bubble:{start:9,text:
+`def bubble_sort(arr: List[Any]) -> Tuple[List[Any], int, int]:
+    """
+    Bubble Sort com otimização de parada antecipada.
+    Complexidade: Melhor O(n), Pior O(n²), Médio O(n²).
+    Estabilidade: Estável.
+    """
+    a = list(arr)
+    n = len(a)
+    comps = 0
+    moves = 0
+
+    for i in range(n):
+        swapped = False
+        for j in range(0, n - i - 1):
+            comps += 1
+            if a[j] > a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
+                moves += 2
+                swapped = True
+        if not swapped:
+            break
+
+    return a, comps, moves`},
+
+selection:{start:34,text:
+`def selection_sort(arr: List[Any]) -> Tuple[List[Any], int, int]:
+    """
+    Selection Sort.
+    Complexidade: Melhor O(n²), Pior O(n²), Médio O(n²).
+    Estabilidade: Não estável (versão in-place com trocas).
+    """
+    a = list(arr)
+    n = len(a)
+    comps = 0
+    moves = 0
+
+    for i in range(n):
+        min_idx = i
+        for j in range(i + 1, n):
+            comps += 1
+            if a[j] < a[min_idx]:
+                min_idx = j
+        if min_idx != i:
+            a[i], a[min_idx] = a[min_idx], a[i]
+            moves += 2
+
+    return a, comps, moves`},
+
+insertion:{start:58,text:
+`def insertion_sort(arr: List[Any]) -> Tuple[List[Any], int, int]:
+    """
+    Insertion Sort linear.
+    Complexidade: Melhor O(n), Pior O(n²), Médio O(n²).
+    Estabilidade: Estável.
+    """
+    a = list(arr)
+    n = len(a)
+    comps = 0
+    moves = 0
+
+    for i in range(1, n):
+        key = a[i]
+        moves += 1
+        j = i - 1
+        while j >= 0:
+            comps += 1
+            if a[j] > key:
+                a[j + 1] = a[j]
+                moves += 1
+                j -= 1
+            else:
+                break
+        a[j + 1] = key
+        moves += 1
+
+    return a, comps, moves`},
+
+merge:{start:87,text:
+`def merge_sort(arr: List[Any]) -> Tuple[List[Any], int, int]:
+    """
+    Merge Sort clássico (Divisão e Conquista).
+    Complexidade: Melhor O(n log n), Pior O(n log n), Médio O(n log n).
+    Espaço auxiliar: O(n).
+    Estabilidade: Estável.
+    """
+    a = list(arr)
+    n = len(a)
+    if n <= 1:
+        return a, 0, 0
+
+    comps = [0]
+    moves = [0]
+
+    def _merge_sort_rec(lst: List[Any]) -> List[Any]:
+        if len(lst) <= 1:
+            return lst
+
+        mid = len(lst) // 2
+        left = _merge_sort_rec(lst[:mid])
+        right = _merge_sort_rec(lst[mid:])
+
+        merged = []
+        i = j = 0
+        while i < len(left) and j < len(right):
+            comps[0] += 1
+            if left[i] <= right[j]:
+                merged.append(left[i])
+                moves[0] += 1
+                i += 1
+            else:
+                merged.append(right[j])
+                moves[0] += 1
+                j += 1
+
+        while i < len(left):
+            merged.append(left[i])
+            moves[0] += 1
+            i += 1
+
+        while j < len(right):
+            merged.append(right[j])
+            moves[0] += 1
+            j += 1
+
+        return merged
+
+    result = _merge_sort_rec(a)
+    return result, comps[0], moves[0]`},
+
+quick:{start:139,text:
+`def quick_sort(arr: List[Any]) -> Tuple[List[Any], int, int]:
+    """
+    Quick Sort com partição de Hoare e escolha de pivô mediana de três.
+    Complexidade: Melhor O(n log n), Pior O(n²), Médio O(n log n).
+    Estabilidade: Não estável.
+    """
+    a = list(arr)
+    n = len(a)
+    if n <= 1:
+        return a, 0, 0
+
+    comps = [0]
+    moves = [0]
+
+    def _median_of_three(low: int, high: int) -> int:
+        mid = (low + high) // 2
+        comps[0] += 3
+        if a[low] > a[mid]:
+            a[low], a[mid] = a[mid], a[low]
+            moves[0] += 2
+        if a[low] > a[high]:
+            a[low], a[high] = a[high], a[low]
+            moves[0] += 2
+        if a[mid] > a[high]:
+            a[mid], a[high] = a[high], a[mid]
+            moves[0] += 2
+        return mid
+
+    def _quick_sort_rec(low: int, high: int) -> None:
+        if low >= high:
+            return
+
+        # Mediana de 3 para seleção de pivô robusta
+        pivot_idx = _median_of_three(low, high)
+        pivot = a[pivot_idx]
+
+        i = low
+        j = high
+
+        while i <= j:
+            while True:
+                comps[0] += 1
+                if a[i] < pivot:
+                    i += 1
+                else:
+                    break
+            while True:
+                comps[0] += 1
+                if a[j] > pivot:
+                    j -= 1
+                else:
+                    break
+            if i <= j:
+                if i != j:
+                    a[i], a[j] = a[j], a[i]
+                    moves[0] += 2
+                i += 1
+                j -= 1
+
+        if low < j:
+            _quick_sort_rec(low, j)
+        if i < high:
+            _quick_sort_rec(i, high)
+
+    _quick_sort_rec(0, n - 1)
+    return a, comps[0], moves[0]`}
+};
+
+/* ==========================================================
+   2. RASTREADORES (espelham o código Python linha a linha)
+   ========================================================== */
+const rangeArr = (a,b)=>{const r=[];for(let k=a;k<=b;k++)r.push(k);return r;};
+
+function traceBubble(arr){
+  const S=[], a=[...arr], n=a.length; let comps=0, moves=0;
+  const push=(line,e={})=>S.push({line,a:[...a],comps,moves,...e});
+  push(15,{msg:'Copio o vetor para não estragar o original. Ninguém foi comparado ainda.'});
+  if(n<=1){push(31,{msg:'Com 0 ou 1 elemento não há nada para ordenar. O laço nem roda.',done:true});return S;}
+  for(let i=0;i<n;i++){
+    const sorted=rangeArr(n-i,n-1);
+    push(20,{msg:`Passada nº ${i+1}. No fim dela, a maior bolha que ainda estava solta vai parar de vez no final.`,sorted});
+    let swapped=false;
+    push(21,{msg:'Marco "ainda não troquei nada nesta passada". Essa marca é o segredo da parada antecipada.',sorted});
+    for(let j=0;j<n-i-1;j++){
+      comps++;
+      push(23,{msg:`Comparo os vizinhos: ${a[j]} e ${a[j+1]}. Toda comparação é contada.`,cmp:[j,j+1],sorted});
+      if(a[j]>a[j+1]){
+        const x=a[j],y=a[j+1];
+        [a[j],a[j+1]]=[a[j+1],a[j]]; moves+=2; swapped=true;
+        push(25,{msg:`${x} é maior que ${y}, então trocam de lugar. Uma troca custa 2 movimentações.`,swap:[j,j+1],sorted});
+      }else{
+        push(24,{msg:`${a[j]} não é maior que ${a[j+1]}. Já estão na ordem certa, sigo em frente.`,ok:[j,j+1],sorted});
+      }
+    }
+    if(!swapped){
+      push(29,{msg:'Passei a lista inteira sem trocar nada. Logo, já está tudo ordenado: paro aqui e economizo passadas.',sorted:rangeArr(0,n-1)});
+      break;
+    }
+  }
+  push(31,{msg:'Vetor ordenado. Devolvo a lista junto com as duas contas.',done:true,sorted:rangeArr(0,n-1)});
+  return S;
+}
+
+function traceSelection(arr){
+  const S=[], a=[...arr], n=a.length; let comps=0, moves=0;
+  const push=(line,e={})=>S.push({line,a:[...a],comps,moves,...e});
+  push(40,{msg:'Copio o vetor. Vou construir a parte ordenada da esquerda para a direita.'});
+  if(n<=1){push(55,{msg:'Com 0 ou 1 elemento não há nada para ordenar.',done:true});return S;}
+  for(let i=0;i<n;i++){
+    let min=i;
+    const sorted=rangeArr(0,i-1);
+    push(46,{msg:`Vou preencher a posição ${i}. Por enquanto chuto que o menor do que sobrou é ${a[i]}.`,sorted,pt:{min:i},cmp:[i]});
+    for(let j=i+1;j<n;j++){
+      comps++;
+      push(48,{msg:`${a[j]} é menor que o meu candidato ${a[min]}?`,sorted,cmp:[j],pt:{min}});
+      if(a[j]<a[min]){
+        min=j;
+        push(50,{msg:`Sim. Agora o menor candidato é ${a[j]}, na posição ${j}. Note: eu só anoto, não movo nada ainda.`,sorted,pt:{min}});
+      }
+    }
+    if(min!==i){
+      const x=a[i],y=a[min];
+      [a[i],a[min]]=[a[min],a[i]]; moves+=2;
+      push(52,{msg:`Achei o menor: ${y}. Uma única troca com ${x} e a posição ${i} está resolvida para sempre.`,swap:[i,min],sorted});
+    }else{
+      push(51,{msg:`O menor já era quem estava na posição ${i}. Nenhuma movimentação necessária.`,sorted:rangeArr(0,i),ok:[i]});
+    }
+  }
+  push(55,{msg:'Vetor ordenado. Repare que o número de comparações não mudou nada com a entrada: Selection sempre olha tudo.',done:true,sorted:rangeArr(0,n-1)});
+  return S;
+}
+
+function traceInsertion(arr){
+  const S=[], a=[...arr], n=a.length; let comps=0, moves=0;
+  const push=(line,e={})=>S.push({line,a:[...a],comps,moves,...e});
+  push(64,{msg:'Copio o vetor. A "mão" começa com uma carta só, a da posição 0, que sozinha já está ordenada.',sorted:n?[0]:[]});
+  if(n<=1){push(84,{msg:'Com 0 ou 1 elemento não há nada para ordenar.',done:true});return S;}
+  for(let i=1;i<n;i++){
+    const key=a[i]; moves++;
+    push(70,{msg:`Pego a carta ${key} da mesa e seguro na mão. Guardar essa cópia já conta como 1 movimentação.`,key,keyIdx:i,sorted:rangeArr(0,i-1)});
+    let j=i-1;
+    while(j>=0){
+      comps++;
+      push(74,{msg:`A carta ${a[j]} da mão é maior que a minha carta ${key}?`,key,cmp:[j],hole:j+1,sorted:rangeArr(0,i-1)});
+      if(a[j]>key){
+        const moved=a[j];
+        a[j+1]=a[j]; moves++;
+        push(76,{msg:`Sim. Empurro ${moved} uma casa para a direita para abrir espaço. Isso é 1 movimentação.`,key,swap:[j+1],hole:j,sorted:rangeArr(0,i-1)});
+        j--;
+      }else{
+        push(80,{msg:`Não. Achei o lugar: ${key} entra logo depois de ${a[j]}. Saio do laço sem olhar o resto da mão.`,key,ok:[j],hole:j+1,sorted:rangeArr(0,i-1)});
+        break;
+      }
+    }
+    a[j+1]=key; moves++;
+    push(81,{msg:`Solto a carta ${key} na posição ${j+1}. Mais 1 movimentação. A mão continua ordenada.`,swap:[j+1],sorted:rangeArr(0,i)});
+  }
+  push(84,{msg:'Baralho ordenado. Se o vetor já vem quase pronto, o laço de dentro quase não roda: por isso o melhor caso é O(n).',done:true,sorted:rangeArr(0,n-1)});
+  return S;
+}
+
+function traceMerge(arr){
+  const S=[], disp=[...arr], n=disp.length; let comps=0, moves=0;
+  const push=(line,e={})=>S.push({line,a:[...disp],comps,moves,...e});
+  if(n<=1){push(97,{msg:'Com 0 ou 1 elemento o código devolve na hora, sem nenhuma comparação.',done:true});return S;}
+  push(94,{msg:'Copio o vetor. A ideia agora é quebrar tudo em pedacinhos e depois juntar de volta em ordem.'});
+  function rec(lst,off,depth){
+    if(lst.length<=1){
+      push(104,{msg:`Pedaço [${lst.join(', ')}] tem 1 elemento só. Um elemento sozinho já está ordenado: devolvo como está.`,
+        range:[off,off+lst.length-1],depth});
+      return lst;
+    }
+    const mid=Math.floor(lst.length/2);
+    push(106,{msg:`Corto o pedaço [${lst.join(', ')}] no meio: esquerda com ${mid}, direita com ${lst.length-mid}.`,
+      range:[off,off+lst.length-1],split:off+mid,depth});
+    const left=rec(lst.slice(0,mid),off,depth+1);
+    const right=rec(lst.slice(mid),off+mid,depth+1);
+    const merged=[]; let i=0,j=0;
+    push(110,{msg:`As duas metades já estão ordenadas. Agora funde: duas filas, sempre sai o menor da frente.`,
+      range:[off,off+lst.length-1],left,right,out:[],li:0,ri:0,depth});
+    while(i<left.length&&j<right.length){
+      comps++;
+      push(113,{msg:`Comparo a frente das duas filas: ${left[i]} contra ${right[j]}.`,
+        range:[off,off+lst.length-1],left,right,out:[...merged],li:i,ri:j,depth,auxcmp:true});
+      if(left[i]<=right[j]){
+        merged.push(left[i]); moves++; i++;
+        push(115,{msg:`${left[i-1]} sai primeiro. O sinal <= faz o empate ir para a esquerda: é isso que torna o Merge estável.`,
+          range:[off,off+lst.length-1],left,right,out:[...merged],li:i,ri:j,depth,auxnew:true});
+      }else{
+        merged.push(right[j]); moves++; j++;
+        push(119,{msg:`${right[j-1]} é menor, então sai primeiro.`,
+          range:[off,off+lst.length-1],left,right,out:[...merged],li:i,ri:j,depth,auxnew:true});
+      }
+    }
+    while(i<left.length){
+      merged.push(left[i]); moves++; i++;
+      push(124,{msg:`A fila da direita acabou. Despejo o resto da esquerda: ${left[i-1]}. Nenhuma comparação é necessária aqui.`,
+        range:[off,off+lst.length-1],left,right,out:[...merged],li:i,ri:j,depth,auxnew:true});
+    }
+    while(j<right.length){
+      merged.push(right[j]); moves++; j++;
+      push(129,{msg:`A fila da esquerda acabou. Despejo o resto da direita: ${right[j-1]}.`,
+        range:[off,off+lst.length-1],left,right,out:[...merged],li:i,ri:j,depth,auxnew:true});
+    }
+    for(let k=0;k<merged.length;k++) disp[off+k]=merged[k];
+    push(133,{msg:`Pedaço fundido e pronto: [${merged.join(', ')}].`,range:[off,off+merged.length-1],depth,sorted:rangeArr(off,off+merged.length-1)});
+    return merged;
+  }
+  rec([...disp],0,0);
+  push(136,{msg:'Tudo fundido. O número de comparações do Merge quase não muda com a entrada: ele sempre divide igual.',done:true,sorted:rangeArr(0,n-1)});
+  return S;
+}
+
+function traceQuick(arr){
+  const S=[], a=[...arr], n=a.length; let comps=0, moves=0;
+  const push=(line,e={})=>S.push({line,a:[...a],comps,moves,...e});
+  if(n<=1){push(148,{msg:'Com 0 ou 1 elemento o código devolve na hora, sem nenhuma comparação.',done:true});return S;}
+  push(145,{msg:'Copio o vetor. Vou escolher um "juiz" (pivô) e separar o mundo em menores e maiores que ele.'});
+  function med3(low,high){
+    const mid=Math.floor((low+high)/2);
+    comps+=3;
+    push(155,{msg:`Olho três cartas do pedaço: início ${a[low]}, meio ${a[mid]} e fim ${a[high]}. O código já soma 3 comparações de uma vez aqui, aconteça o que acontecer.`,
+      range:[low,high],cmp:[low,mid,high]});
+    if(a[low]>a[mid]){const x=a[low],y=a[mid];[a[low],a[mid]]=[a[mid],a[low]];moves+=2;
+      push(157,{msg:`${x} > ${y}: troco início e meio.`,range:[low,high],swap:[low,mid]});}
+    if(a[low]>a[high]){const x=a[low],y=a[high];[a[low],a[high]]=[a[high],a[low]];moves+=2;
+      push(160,{msg:`${x} > ${y}: troco início e fim.`,range:[low,high],swap:[low,high]});}
+    if(a[mid]>a[high]){const x=a[mid],y=a[high];[a[mid],a[high]]=[a[high],a[mid]];moves+=2;
+      push(163,{msg:`${x} > ${y}: troco meio e fim.`,range:[low,high],swap:[mid,high]});}
+    push(165,{msg:`Depois dessas trocas, o valor do meio (${a[mid]}) é o do meio-termo entre os três. Ele vira o pivô: um chute muito melhor do que pegar o primeiro elemento.`,
+      range:[low,high],pivotIdx:mid});
+    return mid;
+  }
+  function rec(low,high){
+    if(low>=high){
+      push(169,{msg:`Pedaço [${low}..${high}] tem no máximo 1 carta. Nada a fazer, volto.`,range:[low,high]});
+      return;
+    }
+    const pi=med3(low,high);
+    const pivot=a[pi];
+    push(173,{msg:`Pivô = ${pivot}. Objetivo: todo mundo menor que ${pivot} à esquerda, todo mundo maior à direita.`,
+      range:[low,high],pivotIdx:pi,pivot});
+    let i=low,j=high;
+    while(i<=j){
+      for(;;){
+        comps++;
+        push(181,{msg:`Ponteiro da esquerda: ${a[i]} é menor que o pivô ${pivot}? Se for, ele já está no lado certo e eu avanço.`,
+          range:[low,high],cmp:[i],pt:{i,j},pivot});
+        if(a[i]<pivot) i++; else break;
+      }
+      for(;;){
+        comps++;
+        push(187,{msg:`Ponteiro da direita: ${a[j]} é maior que o pivô ${pivot}? Se for, ele já está no lado certo e eu recuo.`,
+          range:[low,high],cmp:[j],pt:{i,j},pivot});
+        if(a[j]>pivot) j--; else break;
+      }
+      if(i<=j){
+        if(i!==j){
+          const x=a[i],y=a[j];
+          [a[i],a[j]]=[a[j],a[i]]; moves+=2;
+          push(193,{msg:`Os dois ponteiros travaram em cartas do lado errado: ${x} e ${y} trocam de lugar.`,
+            range:[low,high],swap:[i,j],pt:{i,j},pivot});
+        }
+        i++; j--;
+        push(196,{msg:'Avanço a esquerda e recuo a direita. Os ponteiros vão se aproximando até se cruzarem.',
+          range:[low,high],pt:{i,j},pivot});
+      }
+    }
+    push(198,{msg:`Ponteiros se cruzaram. Partição pronta: de ${low} até ${j} só há menores ou iguais, de ${i} até ${high} só há maiores ou iguais. Agora repito a mesma receita nos dois lados.`,
+      range:[low,high],pt:{i,j},pivot,partition:true});
+    if(low<j) rec(low,j);
+    if(i<high) rec(i,high);
+  }
+  rec(0,n-1);
+  push(204,{msg:'Vetor ordenado. Nunca precisei de um vetor auxiliar: o Quick trabalha dentro do próprio vetor.',done:true,sorted:rangeArr(0,n-1)});
+  return S;
+}
+
+/* ==========================================================
+   3. METADADOS DIDÁTICOS
+   ========================================================== */
+const ALGOS={
+bubble:{
+  key:'bubble',name:'Bubble Sort',emoji:'🫧',tab:'Bubble',
+  sub:'Compara vizinhos e vai empurrando o maior para o fim, como uma bolha subindo.',
+  story:'Você está numa fila de pessoas de alturas diferentes. Você olha só para <b>duas pessoas lado a lado</b>: se a da frente for mais alta, elas trocam de lugar. Você repete isso do começo ao fim da fila. No fim da primeira volta, <b>a pessoa mais alta de todas foi empurrada para o último lugar</b>, porque ela ganhou todas as comparações do caminho. Aí você repete, agora ignorando o último. E de novo. E de novo.',
+  idea:['Ande do começo ao fim comparando cada vizinho com o próximo.',
+        'Se estiverem fora de ordem, troque os dois.',
+        'A cada passada completa, o maior elemento que ainda estava solto fica travado no fim.',
+        'Se uma passada inteira não fizer nenhuma troca, o vetor já está ordenado: pare.'],
+  trace:traceBubble,
+  cx:{best:'O(n)',avg:'O(n²)',worst:'O(n²)',mem:'O(1)',stable:'Sim'},
+  cxNotes:'<b>Melhor caso O(n):</b> vetor já ordenado. A primeira passada não troca nada, a variável <span class="mono">swapped</span> continua falsa e o <span class="mono">break</span> da linha 29 sai do laço. Uma única passada, n-1 comparações.<br><br><b>Pior caso O(n²):</b> vetor em ordem inversa. Cada elemento precisa atravessar o vetor inteiro trocando com todo mundo.',
+  notes:{
+    15:'Cria uma cópia. Assim o vetor que você passou não é modificado: o algoritmo é "puro" para os testes.',
+    16:'Guarda o tamanho uma vez só, em vez de chamar len() dentro dos laços.',
+    20:'Laço externo: cada volta é uma "passada" completa pelo vetor.',
+    21:'Bandeira da parada antecipada. Começa em False no início de cada passada.',
+    22:'Laço interno. O <span class="mono">- i</span> ignora o final já ordenado, e o <span class="mono">- 1</span> evita olhar para fora do vetor em <span class="mono">a[j+1]</span>.',
+    23:'Cada volta do laço interno faz exatamente 1 comparação. É aqui que o custo O(n²) nasce.',
+    24:'A comparação de verdade. Usa <span class="mono">&gt;</span> (estritamente maior), então elementos iguais nunca trocam: por isso Bubble é estável.',
+    25:'Troca em uma linha só, jeito Python. Custa 2 movimentações porque dois elementos mudaram de lugar.',
+    26:'A convenção do trabalho: 1 troca = 2 movimentações.',
+    27:'Houve troca, então o vetor ainda não estava ordenado. A bandeira sobe.',
+    28:'Se nenhuma troca aconteceu na passada inteira, não existe nenhum par fora de ordem.',
+    29:'A otimização que dá o melhor caso O(n). Sem esta linha, o Bubble seria sempre O(n²).',
+    31:'Devolve a tripla que todos os algoritmos do arquivo devolvem: lista, comparações, movimentações.'
+  }
+},
+selection:{
+  key:'selection',name:'Selection Sort',emoji:'🔍',tab:'Selection',
+  sub:'Procura o menor do que sobrou e o traz para a frente. Poucas trocas, muitas olhadas.',
+  story:'Imagine escolher jogadores para um time. Você olha <b>todos</b> os candidatos que sobraram, aponta o melhor e o chama para a primeira posição. Depois olha todos os que sobraram de novo, aponta o melhor e o chama para a segunda posição. Você <b>olha muito</b>, mas <b>chama pouco</b>: cada rodada faz no máximo uma única troca.',
+  idea:['Para a posição 0, procure o menor elemento de todo o vetor.',
+        'Durante a procura, você só <b>anota</b> onde está o menor. Não move nada.',
+        'Terminada a procura, faça uma única troca para colocar esse menor na posição certa.',
+        'Repita para a posição 1, 2, 3... sempre olhando apenas o que ainda não foi resolvido.'],
+  trace:traceSelection,
+  cx:{best:'O(n²)',avg:'O(n²)',worst:'O(n²)',mem:'O(1)',stable:'Não'},
+  cxNotes:'<b>Os três casos são iguais:</b> o laço interno da linha 47 sempre percorre todo o resto do vetor, não importa se ele já está ordenado. O número de comparações é sempre exatamente n(n-1)/2.<br><br><b>A vantagem:</b> no máximo n-1 trocas, ou seja, no máximo 2(n-1) movimentações. Isso o torna interessante quando <b>mover é caro</b> (registros grandes) e comparar é barato.',
+  notes:{
+    45:'Laço externo: i é a posição que será resolvida definitivamente nesta rodada.',
+    46:'Chute inicial: o menor é o próprio elemento da posição i.',
+    47:'Só procura de i+1 para frente, porque tudo antes de i já está no lugar certo.',
+    48:'Uma comparação por elemento visitado. Sempre acontece, mesmo em vetor ordenado: é por isso que o melhor caso também é O(n²).',
+    49:'Compara com o <b>candidato atual</b>, não com o vizinho. Essa é a diferença essencial para o Bubble.',
+    50:'Apenas anota o índice. Nenhuma movimentação de dados acontece dentro do laço interno.',
+    51:'Só troca se o menor não estava já no lugar. Evita movimentações inúteis.',
+    52:'A única troca da rodada inteira.',
+    53:'2 movimentações por troca, mesma convenção do resto do arquivo.',
+    55:'Devolve a tripla padrão.'
+  }
+},
+insertion:{
+  key:'insertion',name:'Insertion Sort',emoji:'🃏',tab:'Insertion',
+  sub:'Do jeito que você organiza cartas na mão: pega a próxima e encaixa no lugar certo.',
+  story:'Você está jogando baralho. Na mão esquerda estão as cartas <b>já organizadas</b>. Você pega uma carta nova da mesa e a desliza para a esquerda, passando por cima de todas as que forem maiores, até achar o buraco certo. Então solta. As cartas maiores foram <b>empurradas</b> uma casa para a direita para abrir espaço.',
+  idea:['A parte da esquerda do vetor é sempre a "mão organizada". Ela começa com 1 carta.',
+        'Pegue a próxima carta e guarde ela numa variável (<span class="mono">key</span>).',
+        'Vá comparando com as cartas da mão, da direita para a esquerda, empurrando as maiores uma casa adiante.',
+        'Quando encontrar uma carta menor ou igual, pare: aquele é o lugar da sua carta.'],
+  trace:traceInsertion,
+  cx:{best:'O(n)',avg:'O(n²)',worst:'O(n²)',mem:'O(1)',stable:'Sim'},
+  cxNotes:'<b>Melhor caso O(n):</b> vetor já ordenado. O <span class="mono">while</span> da linha 73 quebra na primeira comparação toda vez, então são só n-1 comparações no total.<br><br><b>Pior caso O(n²):</b> ordem inversa. Cada carta nova precisa atravessar toda a mão.<br><br><b>Na prática:</b> é o campeão dos vetores pequenos e dos vetores quase ordenados. Por isso bibliotecas reais trocam para Insertion quando o pedaço fica com menos de ~16 elementos. Guarde essa ideia: híbridos assim são um caminho legítimo de algoritmo autoral no TP1.',
+  notes:{
+    69:'Começa em 1, porque a "mão" já contém a carta da posição 0.',
+    70:'Guarda a carta que será inserida. Sem essa cópia, ela seria sobrescrita pelos empurrões.',
+    71:'Guardar em <span class="mono">key</span> já conta como 1 movimentação.',
+    72:'j aponta para a última carta da mão organizada.',
+    73:'Caminha da direita para a esquerda dentro da mão.',
+    74:'Uma comparação por passo do while.',
+    75:'Compara a carta da mão com o valor guardado. Usa <span class="mono">&gt;</span>, então uma carta igual faz o laço parar: o empate mantém a ordem original e o algoritmo é estável.',
+    76:'Empurra a carta uma casa para a direita, abrindo espaço.',
+    77:'Cada empurrão é 1 movimentação (não é troca, é cópia por cima).',
+    80:'Achou o lugar: sai do laço sem olhar o resto da mão. É esta saída antecipada que dá o melhor caso O(n).',
+    81:'Solta a carta no buraco que ficou aberto.',
+    82:'Mais 1 movimentação para depositar a carta.',
+    84:'Devolve a tripla padrão.'
+  }
+},
+merge:{
+  key:'merge',name:'Merge Sort',emoji:'🧩',tab:'Merge',
+  sub:'Divide no meio até sobrar 1 elemento, depois funde as metades ordenadas.',
+  story:'Duas pessoas seguram cada uma um <b>maço de cartas já ordenado</b>. Para juntar em um maço só, basta olhar a carta de cima de cada maço e pegar a menor. Repete até acabar. Isso é rápido e simples. O truque do Merge Sort é conseguir esses dois maços ordenados: ele <b>corta o vetor no meio</b>, e no meio de novo, e de novo, até sobrarem pedaços de 1 carta, que já estão ordenados por definição.',
+  idea:['Se o pedaço tem 1 elemento ou nenhum, ele já está ordenado. Devolva.',
+        'Senão, corte no meio e mande cada metade resolver a si mesma (recursão).',
+        'Volte com as duas metades já ordenadas.',
+        'Funda as duas: compare a frente de cada uma e vá tirando sempre a menor.'],
+  trace:traceMerge,
+  cx:{best:'O(n log n)',avg:'O(n log n)',worst:'O(n log n)',mem:'O(n)',stable:'Sim'},
+  cxNotes:'<b>De onde vem o n log n:</b> cortar ao meio até chegar em 1 dá <span class="mono">log₂ n</span> níveis de profundidade. Em cada nível, a fusão toca cada um dos n elementos uma vez. Logo, n × log n.<br><br><b>Os três casos são iguais</b> porque o corte é sempre no meio, sem depender dos valores. Isso o torna <b>previsível</b>: nunca degrada.<br><br><b>O preço:</b> O(n) de memória extra, porque a fusão precisa de espaço para montar a lista nova.',
+  notes:{
+    96:'Caso base do topo: 0 ou 1 elemento sai direto, com zero comparações.',
+    99:'Truque de Python: usar listas de 1 elemento como contadores permite que a função interna as modifique.',
+    102:'A função recursiva. Ela recebe um pedaço e devolve o mesmo pedaço ordenado.',
+    103:'Condição de parada da recursão. Sem ela, a função se chamaria para sempre.',
+    106:'Divisão inteira: acha o meio do pedaço.',
+    107:'Resolve a metade da esquerda. A função confia que ela vai voltar ordenada.',
+    108:'Resolve a metade da direita.',
+    110:'A lista nova onde a fusão será montada. É daqui que vem o custo O(n) de memória.',
+    112:'Enquanto <b>as duas</b> filas ainda têm carta, é preciso comparar.',
+    113:'Uma comparação por elemento fundido.',
+    114:'O <span class="mono">&lt;=</span> é o que garante a estabilidade: no empate, a esquerda (que vinha antes) sai primeiro.',
+    115:'Leva a carta da esquerda para a lista final.',
+    116:'1 movimentação por elemento inserido. Atenção: a versão em C++ conta também a cópia de volta ao vetor original, e por isso reporta cerca do dobro.',
+    123:'Se a direita acabou, o resto da esquerda vai inteiro, <b>sem nenhuma comparação</b>.',
+    128:'Mesma coisa para o resto da direita.',
+    133:'Devolve o pedaço fundido para quem chamou.',
+    135:'Dispara a recursão sobre o vetor inteiro.',
+    136:'Devolve a tripla padrão.'
+  }
+},
+quick:{
+  key:'quick',name:'Quick Sort',emoji:'⚡',tab:'Quick',
+  sub:'Escolhe um pivô, joga menores para um lado e maiores para o outro, e repete nos dois lados.',
+  story:'Numa festa você quer separar as pessoas por idade. Você escolhe alguém como <b>referência</b> (o pivô), digamos alguém de 30 anos, e pede: "quem tem menos de 30 vai para a esquerda da sala, quem tem mais vai para a direita". Ninguém está ordenado ainda, mas agora você tem <b>dois problemas menores</b>, e ninguém da esquerda vai precisar ser comparado com ninguém da direita nunca mais. Repita dentro de cada lado.',
+  idea:['Escolha um pivô. Aqui, a <b>mediana de três</b>: olha primeiro, meio e último e usa o valor do meio-termo.',
+        'Dois ponteiros caminham um em direção ao outro: um pela esquerda procurando alguém grande demais, outro pela direita procurando alguém pequeno demais.',
+        'Quando os dois travam, troque essas duas cartas de lugar.',
+        'Quando os ponteiros se cruzam, o vetor está particionado. Repita a receita nas duas metades.'],
+  trace:traceQuick,
+  cx:{best:'O(n log n)',avg:'O(n log n)',worst:'O(n²)',mem:'O(log n) pilha',stable:'Não'},
+  cxNotes:'<b>Por que o pior caso é O(n²):</b> se o pivô escolhido for sempre o menor (ou o maior) do pedaço, a partição separa 1 elemento de todos os outros, e a recursão vira uma fila de n níveis em vez de log n.<br><br><b>Por que a mediana de três:</b> pegar o primeiro elemento como pivô faz o Quick degradar justamente em vetores <b>já ordenados</b>, que são comuns na vida real. Olhar três candidatos torna esse azar muito improvável.<br><br><b>O que custa:</b> as linhas 155 e seguintes cobram <b>3 comparações fixas por chamada recursiva</b>, mesmo em pedaços minúsculos. Em vetores pequenos isso pesa bastante no placar.',
+  notes:{
+    147:'Caso base do topo: 0 ou 1 elemento sai direto.',
+    153:'Escolhe um bom pivô olhando três candidatos, em vez de chutar o primeiro elemento.',
+    154:'Índice do meio do pedaço.',
+    155:'Soma 3 comparações de uma vez, antes mesmo dos ifs. É uma simplificação de contagem do professor, e infla o total em pedaços pequenos.',
+    156:'Primeiro dos três ifs que ordenam início, meio e fim entre si.',
+    165:'Depois dos três ifs, o valor do meio é a mediana dos três. Ele vira o pivô.',
+    167:'A função recursiva trabalha com índices <span class="mono">low</span> e <span class="mono">high</span>, direto no vetor original: não há cópia, por isso a memória extra é só a pilha da recursão.',
+    168:'Condição de parada: pedaço com 0 ou 1 elemento.',
+    173:'Guarda o <b>valor</b> do pivô, não o índice. Importante, porque o elemento vai se mover durante a partição.',
+    178:'Laço da partição de Hoare: os dois ponteiros caminham um em direção ao outro.',
+    181:'Avança a esquerda enquanto encontrar elementos menores que o pivô, que já estão no lado certo.',
+    187:'Recua a direita enquanto encontrar elementos maiores que o pivô.',
+    191:'Se os ponteiros ainda não se cruzaram, os dois elementos travados estão no lado errado.',
+    193:'A troca que corrige os dois de uma vez. É essa troca de longa distância que faz o Quick <b>não ser estável</b>.',
+    198:'Recursão na parte esquerda, só se ela tiver mais de um elemento.',
+    200:'Recursão na parte direita.',
+    203:'Dispara a recursão sobre o vetor inteiro.',
+    204:'Devolve a tripla padrão.'
+  }
+}
+};
+const ORDER=['bubble','selection','insertion','merge','quick'];
+
+/* ==========================================================
+   4. UTILIDADES
+   ========================================================== */
+function makeArray(preset,n){
+  n=Math.max(0,Math.min(200,n|0));
+  if(preset==='empty')return[];
+  if(preset==='one')return[7];
+  const base=[];
+  for(let k=0;k<n;k++)base.push(k+1);
+  switch(preset){
+    case 'sorted':return base;
+    case 'reverse':return base.slice().reverse();
+    case 'dups':{const r=[];const m=Math.max(1,Math.ceil(n/3));
+      for(let k=0;k<n;k++)r.push(1+Math.floor(Math.random()*m));return r;}
+    case 'almost':{const r=base.slice();
+      const swaps=Math.max(1,Math.floor(n/6));
+      for(let s=0;s<swaps&&n>1;s++){const p=Math.floor(Math.random()*(n-1));
+        [r[p],r[p+1]]=[r[p+1],r[p]];}
+      return r;}
+    default:{const r=[];for(let k=0;k<n;k++)r.push(1+Math.floor(Math.random()*Math.max(9,n*2)));return r;}
+  }
+}
+function parseCustom(txt){
+  const parts=txt.split(/[\s,;]+/).filter(Boolean).map(Number).filter(v=>Number.isFinite(v));
+  return parts.slice(0,60);
+}
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function highlightPy(line,inDoc){
+  let t=esc(line);
+  if(inDoc)return '<span class="cm">'+t+'</span>';
+  t=t.replace(/(#.*)$/,'<span class="cm">$1</span>');
+  t=t.replace(/\b(def|for|while|if|elif|else|return|break|continue|not|in|and|or|None|True|False|lambda)\b/g,'<span class="kw">$1</span>');
+  t=t.replace(/\b(range|len|list|append|int|str)\b/g,'<span class="bi">$1</span>');
+  t=t.replace(/\b(\d+)\b/g,'<span class="num2">$1</span>');
+  return t;
+}
+function renderCode(key){
+  const src=SRC[key];
+  const lines=src.text.split('\n');
+  let inDoc=false,html='';
+  lines.forEach((ln,k)=>{
+    const num=src.start+k;
+    const q=(ln.match(/"""/g)||[]).length;
+    const wasDoc=inDoc;
+    if(q===1)inDoc=!inDoc;
+    const mark=wasDoc||inDoc||q>0;
+    html+='<div class="ln" data-n="'+num+'"><span class="num">'+num+'</span><span>'+highlightPy(ln,mark)+'</span></div>';
+  });
+  return html;
+}
+
+/* ==========================================================
+   5. ESTADO DO LABORATÓRIO
+   ========================================================== */
+const $=id=>document.getElementById(id);
+const st={algo:'bubble',data:[],steps:[],idx:0,timer:null};
+
+function buildTabs(){
+  const wrap=$('tabs');
+  const items=[{id:'intro',label:'Comece aqui'}]
+    .concat(ORDER.map(k=>({id:k,label:ALGOS[k].emoji+' '+ALGOS[k].tab})))
+    .concat([{id:'arena',label:'🏁 Arena'},{id:'mapa',label:'🗺️ Mapa geral'}]);
+  wrap.innerHTML=items.map(it=>'<button role="tab" data-t="'+it.id+'" aria-selected="false">'+it.label+'</button>').join('');
+  wrap.addEventListener('click',e=>{const b=e.target.closest('button');if(b)selectTab(b.dataset.t);});
+}
+function selectTab(id){
+  stop();
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===id)));
+  $('p-intro').hidden=(id!=='intro');
+  $('p-arena').hidden=(id!=='arena');
+  $('p-mapa').hidden=(id!=='mapa');
+  const isAlgo=ORDER.includes(id);
+  $('p-lab').hidden=!isAlgo;
+  if(isAlgo)loadAlgo(id);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function loadAlgo(key){
+  st.algo=key;
+  const A=ALGOS[key];
+  $('labEmoji').textContent=A.emoji;
+  $('labTitle').textContent=A.name;
+  $('labSub').innerHTML=A.sub;
+  $('labStory').innerHTML=A.story;
+  $('labIdea').innerHTML=A.idea.map(x=>'<li>'+x+'</li>').join('');
+  $('code').innerHTML=renderCode(key);
+  $('codeFile').textContent='classical.py · '+key+'_sort()';
+  $('cxTable').innerHTML=
+    '<tr><th>Melhor caso</th><td class="mono">'+A.cx.best+'</td></tr>'+
+    '<tr><th>Caso médio</th><td class="mono">'+A.cx.avg+'</td></tr>'+
+    '<tr><th>Pior caso</th><td class="mono">'+A.cx.worst+'</td></tr>'+
+    '<tr><th>Memória extra</th><td class="mono">'+A.cx.mem+'</td></tr>'+
+    '<tr><th>Estável?</th><td>'+A.cx.stable+'</td></tr>';
+  $('cxNotes').innerHTML='<p class="small" style="margin-bottom:0">'+A.cxNotes+'</p>';
+  const notes=Object.keys(A.notes).sort((x,y)=>x-y)
+    .map(n=>'<li><b class="mono">linha '+n+'</b> — '+A.notes[n]+'</li>').join('');
+  $('labExtras').innerHTML='<details class="acc"><summary>Explicação linha a linha (todas de uma vez)</summary>'+
+    '<div class="body"><ul style="padding-left:20px;margin-bottom:0">'+notes+'</ul></div></details>';
+  if(!st.data.length&&st.data.length!==0)st.data=makeArray('random',8);
+  run(st.data.length?st.data:makeArray('random',8));
+}
+
+function run(data){
+  stop();
+  st.data=[...data];
+  st.steps=ALGOS[st.algo].trace(st.data);
+  st.idx=0;
+  render();
+}
+
+function render(){
+  const A=ALGOS[st.algo];
+  const s=st.steps[st.idx]||{a:st.data,comps:0,moves:0,line:0,msg:''};
+  const arr=s.a||[];
+  const max=Math.max(1,...arr.map(v=>Math.abs(v)));
+  const inSet=(set,k)=>Array.isArray(set)&&set.indexOf(k)>=0;
+
+  // vetor
+  let html='';
+  if(!arr.length){
+    html='<div style="color:var(--muted);align-self:center;padding:40px 0">Vetor vazio. Nada para ordenar, e é um caso de teste importante do TP1.</div>';
+  }
+  arr.forEach((v,k)=>{
+    const cls=['cell'];
+    if(inSet(s.sorted,k))cls.push('sorted');
+    if(s.range&&(k<s.range[0]||k>s.range[1]))cls.push('out');
+    if(inSet(s.cmp,k))cls.push('cmp');
+    if(inSet(s.ok,k))cls.push('ok');
+    if(inSet(s.swap,k))cls.push('swap');
+    if(s.pivotIdx===k)cls.push('pivot');
+    if(s.hole===k)cls.push('hole');
+    let ptr='';
+    if(s.pt){
+      if(s.pt.i===k)ptr+='i';
+      if(s.pt.j===k)ptr+=(ptr?'/':'')+'j';
+      if(s.pt.min===k)ptr+='min';
+    }
+    if(ptr)cls.push('pt');
+    const h=26+Math.round((Math.abs(v)/max)*104);
+    html+='<div class="'+cls.join(' ')+'"><div class="bar" style="height:'+h+'px">'+v+'</div>'+
+      '<div class="idx">'+(ptr?ptr+' ':'')+k+'</div></div>';
+  });
+  $('row').innerHTML=html;
+
+  // painel auxiliar (merge / insertion / quick)
+  let aux='';
+  if(s.left&&s.right){
+    const chips=(list,cut,cls)=>list.map((v,k)=>
+      '<span class="chip '+(k<cut?'taken':(k===cut?cls:''))+'">'+v+'</span>').join('');
+    aux+='<div class="auxrow"><b>esquerda</b>'+chips(s.left,s.li,'head')+'</div>';
+    aux+='<div class="auxrow"><b>direita</b>'+chips(s.right,s.ri,'head')+'</div>';
+    aux+='<div class="auxrow"><b>fundido</b>'+(s.out||[]).map((v,k)=>
+      '<span class="chip '+(s.auxnew&&k===s.out.length-1?'new':'')+'">'+v+'</span>').join('')+'</div>';
+  }
+  if(s.key!==undefined){
+    aux+='<div class="auxrow"><b>na mão</b><span class="chip head">'+s.key+'</span>'+
+      '<span class="small">carta guardada em <span class="mono">key</span></span></div>';
+  }
+  if(s.pivot!==undefined){
+    aux+='<div class="auxrow"><b>pivô</b><span class="chip" style="background:#e2d3ff;border-color:#5b32a8">'+s.pivot+'</span>'+
+      (s.pt?'<span class="small">i = '+s.pt.i+' · j = '+s.pt.j+'</span>':'')+'</div>';
+  }
+  $('aux').innerHTML=aux;
+
+  // contadores e narração
+  $('cComp').textContent=s.comps;
+  $('cMove').textContent=s.moves;
+  $('cStep').textContent=(st.idx+1)+'/'+st.steps.length;
+  $('prog').style.width=(st.steps.length?((st.idx+1)/st.steps.length*100):0)+'%';
+  $('nStep').textContent=s.done?'Fim':'Passo '+(st.idx+1);
+  $('nMsg').innerHTML=s.msg||'';
+
+  // código
+  document.querySelectorAll('#code .ln').forEach(el=>{
+    el.classList.toggle('hl',Number(el.dataset.n)===s.line);
+  });
+  const hl=document.querySelector('#code .ln.hl');
+  if(hl)hl.scrollIntoView({block:'nearest'});
+  $('codeLine').textContent=s.line?('linha '+s.line):'linha —';
+  const note=A.notes[s.line];
+  $('lineNote').innerHTML=note?('<b>linha '+s.line+':</b> '+note):
+    '<span style="opacity:.6">Esta linha é estrutura (cópia, contador ou fim de laço).</span>';
+
+  $('prev').disabled=st.idx<=0;
+  $('first').disabled=st.idx<=0;
+  $('next').disabled=st.idx>=st.steps.length-1;
+  $('last').disabled=st.idx>=st.steps.length-1;
+}
+
+function stop(){ if(st.timer){clearInterval(st.timer);st.timer=null;} $('play').textContent='▶ Rodar'; $('play').classList.add('primary'); }
+function play(){
+  if(st.timer){stop();return;}
+  if(st.idx>=st.steps.length-1)st.idx=0;
+  const sp=Number($('speed').value);
+  const delay=Math.round(1000/(sp*sp*0.28+1));
+  $('play').textContent='⏸ Pausar';$('play').classList.remove('primary');
+  st.timer=setInterval(()=>{
+    if(st.idx>=st.steps.length-1){stop();render();return;}
+    st.idx++;render();
+  },delay);
+}
+
+/* controles */
+$('play').onclick=play;
+$('next').onclick=()=>{stop();if(st.idx<st.steps.length-1){st.idx++;render();}};
+$('prev').onclick=()=>{stop();if(st.idx>0){st.idx--;render();}};
+$('first').onclick=()=>{stop();st.idx=0;render();};
+$('last').onclick=()=>{stop();st.idx=st.steps.length-1;render();};
+$('speed').oninput=()=>{if(st.timer){stop();play();}};
+$('gen').onclick=()=>run(makeArray($('preset').value,Number($('size').value)));
+$('preset').onchange=()=>{
+  const p=$('preset').value;
+  if(p==='empty')$('size').value=0;
+  else if(p==='one')$('size').value=1;
+  else if(Number($('size').value)<2)$('size').value=8;
+  run(makeArray(p,Number($('size').value)));
+};
+$('useCustom').onclick=()=>{
+  const v=parseCustom($('custom').value);
+  run(v);
+};
+document.addEventListener('keydown',e=>{
+  if($('p-lab').hidden)return;
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(e.key==='ArrowRight'){e.preventDefault();$('next').click();}
+  if(e.key==='ArrowLeft'){e.preventDefault();$('prev').click();}
+  if(e.key===' '){e.preventDefault();play();}
+});
+
+/* ==========================================================
+   6. ARENA
+   ========================================================== */
+function arena(data){
+  $('aInput').textContent='Entrada ('+data.length+' elementos): ['+data.join(', ')+']';
+  const rows=ORDER.map(k=>{
+    const steps=ALGOS[k].trace(data);
+    const last=steps[steps.length-1]||{comps:0,moves:0,a:[...data]};
+    return {k,name:ALGOS[k].name,emoji:ALGOS[k].emoji,comps:last.comps,moves:last.moves,
+            steps:steps.length,out:last.a};
+  });
+  const maxC=Math.max(1,...rows.map(r=>r.comps));
+  const maxM=Math.max(1,...rows.map(r=>r.moves));
+  const bar=(r,val,max,cls)=>'<div class="line"><span>'+r.emoji+' '+r.name+'</span>'+
+    '<span class="track"><i class="fill '+cls+'" style="display:block;height:100%;width:'+
+    (val/max*100)+'%"></i></span><span class="val">'+val+'</span></div>';
+  $('aComp').innerHTML=rows.map(r=>bar(r,r.comps,maxC,'')).join('');
+  $('aMove').innerHTML=rows.map(r=>bar(r,r.moves,maxM,'m')).join('');
+
+  const ok=r=>{const s=[...r.out].sort((x,y)=>x-y);return s.every((v,i)=>v===r.out[i])?'✅':'❌';};
+  $('aTable').innerHTML='<tr><th>Algoritmo</th><th class="mono">Comparações</th><th class="mono">Movimentações</th>'+
+    '<th class="mono">Total</th><th>Ordenou certo?</th></tr>'+
+    rows.slice().sort((a,b)=>(a.comps+a.moves)-(b.comps+b.moves)).map(r=>
+      '<tr><td>'+r.emoji+' <b>'+r.name+'</b></td><td class="mono">'+r.comps+'</td><td class="mono">'+r.moves+
+      '</td><td class="mono">'+(r.comps+r.moves)+'</td><td>'+ok(r)+'</td></tr>').join('');
+
+  const byC=rows.slice().sort((a,b)=>a.comps-b.comps);
+  const byM=rows.slice().sort((a,b)=>a.moves-b.moves);
+  let insight='<p><b>Quem comparou menos:</b> '+byC[0].name+' ('+byC[0].comps+'). '+
+    '<b>Quem moveu menos:</b> '+byM[0].name+' ('+byM[0].moves+').</p>';
+  if(data.length<=12){
+    insight+='<div class="note warn" style="margin-bottom:0"><b>Cuidado ao concluir com n pequeno.</b> Com poucos elementos, '+
+      'o Merge e o Quick carregam custos fixos (recursão e as 3 comparações da mediana de três) que não compensam. '+
+      'A vantagem deles só aparece quando n cresce: experimente n = 100 ou n = 200 aqui.</div>';
+  }else{
+    insight+='<div class="note good" style="margin-bottom:0"><b>Aqui a diferença de família fica visível.</b> '+
+      'Merge e Quick crescem como n·log n, enquanto Bubble, Selection e Insertion crescem como n². '+
+      'Dobre o n e compare os números: os quadráticos multiplicam por ~4, os outros por pouco mais que 2.</div>';
+  }
+  $('aInsight').innerHTML=insight;
+}
+$('aGen').onclick=()=>arena(makeArray($('aPreset').value,Number($('aSize').value)));
+$('aUse').onclick=()=>arena(parseCustom($('aCustom').value));
+$('aPreset').onchange=()=>{
+  const p=$('aPreset').value;
+  if(p==='empty')$('aSize').value=0;else if(p==='one')$('aSize').value=1;
+  else if(Number($('aSize').value)<2)$('aSize').value=10;
+  arena(makeArray(p,Number($('aSize').value)));
+};
+
+/* ==========================================================
+   7. TABELA DE CRESCIMENTO
+   ========================================================== */
+(function(){
+  const ns=[10,50,100,1000,10000];
+  let h='<tr><th class="mono">n</th><th class="mono">n²/2 (família quadrática)</th>'+
+        '<th class="mono">n·log₂n (dividir e conquistar)</th><th>Quantas vezes mais trabalho</th></tr>';
+  ns.forEach(n=>{
+    const q=Math.round(n*n/2), l=Math.round(n*Math.log2(n));
+    h+='<tr><td class="mono">'+n.toLocaleString('pt-BR')+'</td><td class="mono">'+q.toLocaleString('pt-BR')+
+       '</td><td class="mono">'+l.toLocaleString('pt-BR')+'</td><td class="mono">'+
+       (q/l).toFixed(1).replace('.',',')+'×</td></tr>';
+  });
+  $('growth').innerHTML=h;
+})();
+
+/* ==========================================================
+   8. INÍCIO
+   ========================================================== */
+buildTabs();
+selectTab('intro');
+st.data=makeArray('random',8);
+arena(makeArray('random',10));
+</script>
+</body>
+</html>

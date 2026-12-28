@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preen Sort: animação passo a passo</title>
+<style>
+  :root{
+    --bg:#faf9f6; --card:#ffffff; --ink:#1f2328; --muted:#5b6470; --line:#e3e1dc;
+    --cmp:#fff1a8; --cmp-b:#d9b400;
+    --swap:#ffd0c4; --swap-b:#e0552f;
+    --ok:#cdeed3; --ok-b:#2e9e4f;
+    --safe:#d6e6ff; --safe-b:#3b74d9;
+    --ptr:#7a4fd1;
+    --shadow:0 1px 3px rgba(0,0,0,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Fira Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+  h1{font-size:1.7rem;margin:0 0 4px}
+  h2{font-size:1.3rem;margin:36px 0 10px;border-bottom:2px solid var(--line);padding-bottom:6px}
+  h3{font-size:1.05rem;margin:22px 0 6px}
+  p{margin:8px 0}
+  .sub{color:var(--muted);margin-bottom:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+  label{font-weight:600}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  input[type=text]{flex:1;min-width:220px;padding:8px 10px;font:inherit;border:1px solid var(--line);border-radius:8px}
+  button{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+  button:hover{background:#f3f2ee}
+  button:disabled{opacity:.45;cursor:default}
+  button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  button.primary:hover{background:#333}
+  .preset{font-size:.85rem;padding:5px 9px;background:#f6f5f1}
+  .err{color:#b3261e;font-size:.9rem;min-height:1.3em}
+  /* estágio */
+  .stage{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+  .stage>div{min-width:0}
+  @media(min-width:760px){.stage{grid-template-columns:3fr 2fr}}
+  .cells{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:0;padding:26px 6px 34px;overflow-x:auto;min-height:150px;position:relative}
+  .cell{position:relative;width:52px;height:52px;margin:0 2px;border:2px solid var(--line);border-radius:10px;background:#fff;
+        display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.15rem;transition:background .25s,border-color .25s,transform .25s}
+  .cell .idx{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:.72rem;color:var(--muted);font-weight:400}
+  .cell .ptr{position:absolute;top:-24px;left:0;right:0;text-align:center;font-size:.78rem;font-weight:700;color:var(--ptr)}
+  .cell.safe{background:var(--safe);border-color:var(--safe-b)}
+  .cell.ok{background:var(--ok);border-color:var(--ok-b)}
+  .cell.cmp{background:var(--cmp);border-color:var(--cmp-b);transform:translateY(-6px)}
+  .cell.swap{background:var(--swap);border-color:var(--swap-b);transform:translateY(-6px)}
+  .link{width:12px;height:52px;display:flex;align-items:center;justify-content:center;font-size:1rem;color:#c8c5be;flex:none}
+  .link.on{color:var(--ok-b)}
+  .link.broken{color:var(--swap-b)}
+  .msg{font-size:1.02rem;min-height:4.6em;padding:12px 14px;border-left:4px solid var(--ptr);background:#f7f5fb;border-radius:8px}
+  .msg small{display:block;color:var(--muted);margin-top:6px}
+  .counters{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+  .counter{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+  .counter b{display:block;font-size:1.5rem;line-height:1.1}
+  .counter span{font-size:.8rem;color:var(--muted)}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem;color:var(--muted);margin-top:10px}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid;vertical-align:-2px;margin-right:4px}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+  .controls .spacer{flex:1}
+  .progress{font-size:.9rem;color:var(--muted)}
+  input[type=range]{width:120px;vertical-align:middle}
+  /* explicação */
+  ol,ul{padding-left:22px}
+  li{margin:6px 0}
+  code{font-family:"Fira Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:#f1efe9;padding:1px 5px;border-radius:5px}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.95rem}
+  th,td{border:1px solid var(--line);padding:6px 9px;text-align:left}
+  th{background:#f3f2ee}
+  .note{background:#fff8e1;border:1px solid #f1dd8a;border-radius:8px;padding:10px 12px;margin:10px 0}
+  .try{font-size:.85rem;color:var(--safe-b);cursor:pointer;text-decoration:underline;background:none;border:none;padding:0}
+  .src{font-size:.88rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <h1>🪶 Preen Sort: animação passo a passo</h1>
+  <p class="sub">Ordenação autoral por trocas de vizinhos, com varredura pelas duas pontas e memória de pares garantidos.</p>
+
+  <section class="card">
+    <label for="inp">Entrada (números separados por vírgula ou espaço):</label>
+    <div class="row">
+      <input id="inp" type="text" value="3, 1, 2, 5, 4, 8, 7, 6" spellcheck="false">
+      <button class="primary" id="btnLoad">Carregar</button>
+    </div>
+    <div class="row">
+      <span style="font-size:.85rem;color:var(--muted)">Exemplos:</span>
+      <button class="preset" data-v="3, 1, 2, 5, 4, 8, 7, 6">padrão</button>
+      <button class="preset" data-v="1, 2, 4, 3, 5, 6, 7, 8">quase ordenado</button>
+      <button class="preset" data-v="2, 3, 4, 5, 6, 7, 8, 1">menor no fim</button>
+      <button class="preset" data-v="1, 2, 3, 4, 5, 6, 7, 8">já ordenado</button>
+      <button class="preset" data-v="8, 7, 6, 5, 4, 3, 2, 1">ordem inversa</button>
+      <button class="preset" data-v="5, 8, 1, 7, 3, 6, 2, 4">aleatório</button>
+    </div>
+    <div class="err" id="err"></div>
+
+    <div class="stage">
+      <div>
+        <div class="cells" id="cells"></div>
+        <div class="legend">
+          <span><i style="background:var(--cmp);border-color:var(--cmp-b)"></i>examinado (comparação)</span>
+          <span><i style="background:var(--swap);border-color:var(--swap-b)"></i>trocado</span>
+          <span><i style="background:var(--ok);border-color:var(--ok-b)"></i>par garantido agora</span>
+          <span><i style="background:var(--safe);border-color:var(--safe-b)"></i>célula com os dois vizinhos garantidos</span>
+          <span>🔗 gancho = par (k, k+1) garantido na memória</span>
+          <span style="color:var(--ptr);font-weight:700">L / R = pontas da varredura</span>
+        </div>
+      </div>
+      <div>
+        <div class="msg" id="msg"></div>
+        <div class="counters">
+          <div class="counter"><b id="cComps">0</b><span>comparações</span></div>
+          <div class="counter"><b id="cSwaps">0</b><span>trocas (substituições)</span></div>
+          <div class="counter"><b id="cMoves">0</b><span>movimentações (1 troca = 2)</span></div>
+          <div class="counter"><b id="cCost">0</b><span>custo = comparações + movimentações</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="btnReset">⏮ Reiniciar</button>
+      <button id="btnPrev">◀ Passo anterior</button>
+      <button id="btnNext" class="primary">Próximo passo ▶</button>
+      <button id="btnPlay">▶ Reproduzir</button>
+      <label for="speed" style="font-weight:400;font-size:.9rem">Velocidade</label>
+      <input id="speed" type="range" min="1" max="10" value="5">
+      <span class="spacer"></span>
+      <span class="progress" id="progress"></span>
+    </div>
+    <p class="src" style="margin-top:8px">Teclado: ← e → mudam o passo, espaço reproduz ou pausa.</p>
+  </section>
+
+  <h2>O que o algoritmo resolve e a ideia central</h2>
+  <p>
+    Preen Sort coloca uma lista de números em ordem crescente. A ideia central é a de uma pena de pássaro: cada fiozinho da pena tem um gancho que prende no vizinho, e um par preso fica preso sozinho. Quando algo se despenteia, o pássaro passa o bico só no pedaço solto. No algoritmo, os "fiozinhos" são os pares de vizinhos <code>(k, k+1)</code>. Ele percorre o vetor pelas duas pontas ao mesmo tempo, confere cada par de vizinhos uma vez e guarda na memória os pares que já estão em ordem (os "ganchos" 🔗). Quando uma troca acontece, só os ganchos vizinhos podem ter se soltado, então só eles são reconferidos. Isso gera uma "cascata" que leva o elemento fora do lugar até a posição certa. O nome vem de <em>preening</em> (em inglês, o ato do pássaro de alisar as penas com o bico).
+  </p>
+
+  <h2>Como funciona (passos da animação)</h2>
+  <ol>
+    <li><strong>Preparar.</strong> Copia o vetor e começa com a memória de pares garantidos vazia. Coloca a ponta <code>L</code> no par <code>(0, 1)</code> e a ponta <code>R</code> no último par <code>(n-2, n-1)</code>.</li>
+    <li><strong>Ponta esquerda.</strong> Se o par em <code>L</code> ainda não está garantido, compara os dois vizinhos (1 comparação). Se já estava garantido pela cascata, pula sem comparar.</li>
+    <li><strong>Decidir.</strong> Se o da esquerda não é maior que o da direita, o par ganha um gancho (fica garantido) e nada se move. Se é maior, os dois trocam de lugar (2 movimentações) e o par também ganha o gancho, porque agora está em ordem.</li>
+    <li><strong>Cascata.</strong> Uma troca pode ter estragado os pares vizinhos <code>(k-1, k)</code> e <code>(k+1, k+2)</code>. Para cada um deles que <em>estava</em> garantido, o algoritmo apaga o gancho e volta ao passo 3 naquele par. Isso se repete enquanto houver trocas, e é assim que um elemento pequeno "desce" até o lugar dele.</li>
+    <li><strong>Ponta direita.</strong> Faz o mesmo (passos 2 a 4) com o par em <code>R</code>, a menos que <code>R</code> seja o mesmo par que <code>L</code>.</li>
+    <li><strong>Avançar.</strong> <code>L</code> anda uma casa para a direita e <code>R</code> uma casa para a esquerda. Repete a partir do passo 2 enquanto <code>L</code> não passar de <code>R</code>.</li>
+    <li><strong>Terminar.</strong> Quando as pontas se cruzam, todos os <code>n-1</code> pares de vizinhos estão garantidos. Se cada vizinho é menor ou igual ao seguinte, o vetor inteiro está em ordem.</li>
+  </ol>
+
+  <h2>Complexidade</h2>
+  <h3>Tempo</h3>
+  <ul>
+    <li><strong>Melhor caso: O(n).</strong> Vetor já ordenado (ou todos iguais). Cada um dos <code>n-1</code> pares é comparado uma vez, nenhum troca, nenhuma cascata acontece. São exatamente <code>n-1</code> comparações e 0 movimentações. <button class="try" data-v="1, 2, 3, 4, 5, 6, 7, 8">ver na animação</button></li>
+    <li><strong>Pior caso: O(n²).</strong> Vetor em ordem inversa. Como o algoritmo só troca vizinhos, ele precisa de exatamente uma troca por <em>inversão</em> (par de elementos fora de ordem). Um vetor de <code>n</code> elementos em ordem inversa tem <code>n(n-1)/2</code> inversões, então são <code>n(n-1)</code> movimentações, e cada troca ainda gera pelo menos uma comparação de cascata. <button class="try" data-v="8, 7, 6, 5, 4, 3, 2, 1">ver na animação</button></li>
+    <li><strong>Regra prática:</strong> o custo cresce com o número de inversões, aproximadamente <code>O(n + inversões)</code> em movimentações. É isso que faz o algoritmo ser rápido em vetores quase ordenados e lento em vetores embaralhados.</li>
+  </ul>
+  <h3>Espaço</h3>
+  <p>
+    <strong>O(n) auxiliar.</strong> Os números são ordenados no próprio vetor (trocas <em>in-place</em>, ou seja, sem copiar para outro vetor), mas a memória de pares garantidos precisa guardar até <code>n-1</code> marcações de "sim/não", uma por par. Esse é um custo pequeno (um bit por par), porém cresce com <code>n</code>, então não é O(1). A pilha da cascata também pode crescer até O(n) na versão recursiva, porque um elemento pode descer <code>n-1</code> casas.
+  </p>
+
+  <h2>Casos em que ele vence, e por quê</h2>
+  <ul>
+    <li><strong>Quase ordenado</strong> (exemplo: <code>1, 2, 4, 3, 5, 6, 7, 8</code>). Só existe uma inversão. O algoritmo faz as <code>n-1</code> comparações da varredura, uma troca e uma ou duas reconferências. Bubble Sort precisa de uma passada inteira extra só para descobrir que terminou; Insertion Sort paga caro por cada deslocamento. Nos experimentos do trabalho, Preen Sort venceu os cinco clássicos em 500 de 500 cenários nas duas faixas de tamanho. <button class="try" data-v="1, 2, 4, 3, 5, 6, 7, 8">ver na animação</button></li>
+    <li><strong>Menor elemento no fim</strong> (exemplo: <code>2, 3, 4, 5, 6, 7, 8, 1</code>). Esse caso destrói o Bubble Sort, que precisa de <code>n-1</code> passadas para levar o 1 até o início. Preen Sort resolve com uma única cascata: o 1 desce casa por casa pagando 1 troca e cerca de 2 comparações por casa. Nos experimentos com n de 20 a 40, foram 71 comparações contra 455 do Bubble. <button class="try" data-v="2, 3, 4, 5, 6, 7, 8, 1">ver na animação</button></li>
+    <li><strong>Já ordenado ou todos iguais</strong> (exemplo: <code>1, 2, 3, 4, 5, 6, 7, 8</code>). Gasta <code>n-1</code> comparações e 0 movimentações, que é o mínimo possível para provar que um vetor está ordenado. Empata com o Bubble Sort com parada antecipada.</li>
+  </ul>
+
+  <h2>Casos em que ele perde ou não compensa, e por quê</h2>
+  <ul>
+    <li><strong>Aleatório</strong> (exemplo: <code>5, 8, 1, 7, 3, 6, 2, 4</code>). Dois motivos separados. Primeiro, as movimentações: qualquer método que só troca vizinhos gasta exatamente 2 movimentações por inversão, e um vetor aleatório tem em média <code>n(n-1)/4</code> inversões. Merge Sort e Selection Sort movem elementos para longe de uma vez e gastam muito menos. Segundo, as comparações desperdiçadas: a regra "após trocar, reconfira os dois vizinhos" reconfere também o par que ficou <em>atrás</em> do elemento que está descendo, e esse par já estava em ordem. Nos logs dos experimentos, cerca de 52% das comparações da cascata em vetores aleatórios não geraram troca. Resultado: último lugar entre os seis algoritmos, nas duas faixas de tamanho. <button class="try" data-v="5, 8, 1, 7, 3, 6, 2, 4">ver na animação</button></li>
+    <li><strong>Ordem inversa</strong> (exemplo: <code>8, 7, 6, 5, 4, 3, 2, 1</code>). É o pior caso: número máximo de inversões, e cada uma custa uma troca. Nos experimentos com n de 20 a 40, Preen Sort fez cerca de 880 comparações contra 455 do Bubble, com as mesmas 909 movimentações. Custo médio 1790 contra 217 do Quick Sort.</li>
+    <li><strong>Regra observada:</strong> nos cenários aleatórios de n entre 7 e 12, ele venceu apenas quando havia no máximo 14 inversões (média de 7). Ou seja, ele compensa quando o número de inversões é menor ou igual, mais ou menos, ao tamanho do vetor. Isso é uma observação empírica dos experimentos, não uma prova.</li>
+  </ul>
+
+  <h2>Fontes e limites das afirmações</h2>
+  <div class="note">
+    <p><strong>Números de experimentos</strong> (posições no ranking, 500 de 500 vitórias, 71 vs 455 comparações, 880 vs 455, 52% de comparações sem troca, fronteira de ~14 inversões) vêm do relatório do próprio trabalho: <code>experimentos/RELATORIO.md</code>, seções 2, 3 e 4, data 07/09/2026, semente <code>tp1-2026</code>, 9000 vetores. O código animado aqui é uma cópia fiel da função <code>tracePreen</code> do arquivo <code>[Experimentos] fase2-sandbox-cenarios.html</code>, que foi o código medido. A regra de custo (comparar = 1, trocar = 2) também é a do relatório.</p>
+    <p><strong>Afirmações gerais</strong> (uma troca de vizinhos desfaz exatamente uma inversão; ordem inversa tem <code>n(n-1)/2</code> inversões; vetor aleatório tem em média <code>n(n-1)/4</code>) são resultados clássicos de análise de algoritmos de ordenação. Não consultei uma fonte externa nesta página para elas; se precisar citar no relatório, confira em um livro-texto da disciplina, como o Cormen (<em>Introduction to Algorithms</em>), no capítulo sobre Insertion Sort e inversões.</p>
+    <p><strong>Corretude:</strong> antes de gerar esta página, o algoritmo foi testado em 20.000 vetores aleatórios (n de 0 a 12, com repetidos) e ordenou todos corretamente. Isso é evidência forte, não prova formal. A prova informal está no passo 7: ao final, cada par de vizinhos está garantido, e "todo vizinho menor ou igual ao seguinte" implica ordem total.</p>
+    <p><strong>Não tenho certeza</strong> de um limite justo para o número de comparações no pior caso (o relatório mostra cerca de 2× o Bubble, mas não há uma fórmula fechada demonstrada). Trato isso como aberto.</p>
+  </div>
+</main>
+
+<script>
+/* ===== Algoritmo (cópia fiel de tracePreen, com registro de estado dos ganchos) ===== */
+function rangeArr(a,b){const r=[];for(let i=a;i<=b;i++)r.push(i);return r;}
+function tracePreen(arr){
+  const S=[],a=[...arr],n=a.length;let comps=0,moves=0,swaps=0;
+  const ok=new Set();
+  const safe=()=>{const r=[];for(let k=0;k<n;k++){if((k===0||ok.has(k-1))&&(k===n-1||ok.has(k)))r.push(k);}return r;};
+  let L=0,R=n-2;
+  const push=(e={})=>S.push({a:[...a],comps,moves,swaps,sorted:safe(),oks:[...ok],L,R,...e});
+  push({msg:'Copio o vetor. Memória de pares garantidos vazia. L aponta para o primeiro par, R para o último.',why:'Passo 1: preparar.'});
+  if(n<=1){push({msg:'0 ou 1 elemento: nada a fazer.',done:true,sorted:rangeArr(0,n-1)});return S;}
+  function verifica(k,why,depth){
+    if(k<0||k+1>n-1)return;
+    comps++;
+    push({msg:`${why}: comparo o par (${k}, ${k+1}) = ${a[k]} e ${a[k+1]}.`,why:depth?'Passo 4: cascata, reconferindo um par vizinho.':'Passo 2 ou 5: par ainda sem gancho, precisa ser conferido.',cmp:[k,k+1]});
+    if(a[k]>a[k+1]){
+      const x=a[k],y=a[k+1];[a[k],a[k+1]]=[a[k+1],a[k]];moves+=2;swaps++;ok.add(k);
+      push({msg:`${x} > ${y}: trocam (2 movimentações). Par (${k}, ${k+1}) ganha o gancho.`,why:'Passo 3: o da esquerda era maior, então estava fora de ordem.',swap:[k,k+1]});
+      for(const v of [k-1,k+1]){
+        if(ok.has(v)){
+          ok.delete(v);
+          push({msg:`A troca pode ter estragado o par (${v}, ${v+1}), que estava garantido. Apago o gancho e reconfiro.`,why:'Passo 4: só vizinhos de uma troca podem ter se soltado.',cmp:[v,v+1],broken:v});
+          verifica(v,'Cascata',true);
+        }
+      }
+    }else{
+      ok.add(k);
+      push({msg:`${a[k]} não é maior que ${a[k+1]}: par (${k}, ${k+1}) ganha o gancho, nada se move.`,why:'Passo 3: já estava em ordem.',ok:[k,k+1]});
+    }
+  }
+  while(L<=R){
+    if(!ok.has(L))verifica(L,'Ponta esquerda',false);
+    else push({msg:`Par (${L}, ${L+1}) já garantido pela cascata: pulo sem comparar.`,why:'Passo 2: a memória evita reconferir o que já foi resolvido.',ok:[L,L+1]});
+    if(R!==L){
+      if(!ok.has(R))verifica(R,'Ponta direita',false);
+      else push({msg:`Par (${R}, ${R+1}) já garantido pela cascata: pulo sem comparar.`,why:'Passo 5: a memória evita reconferir o que já foi resolvido.',ok:[R,R+1]});
+    }
+    L++;R--;
+    if(L<=R)push({msg:`L avança para o par (${L}, ${L+1}) e R recua para o par (${R}, ${R+1}).`,why:'Passo 6: as pontas se aproximam.'});
+  }
+  push({msg:`Ordenado: os ${n-1} pares vizinhos estão garantidos, logo o vetor inteiro está em ordem.`,why:'Passo 7: terminar.',done:true,sorted:rangeArr(0,n-1)});
+  return S;
+}
+
+/* ===== Interface ===== */
+const $=id=>document.getElementById(id);
+let steps=[],cur=0,timer=null;
+
+function parseInput(txt){
+  const parts=txt.split(/[\s,;]+/).filter(Boolean);
+  if(parts.length===0)throw new Error('Digite ao menos um número.');
+  if(parts.length>24)throw new Error('Use no máximo 24 números para a animação caber na tela.');
+  return parts.map(p=>{const v=Number(p);if(!Number.isFinite(v))throw new Error(`"${p}" não é um número.`);return v;});
+}
+function load(){
+  $('err').textContent='';
+  let arr;
+  try{arr=parseInput($('inp').value);}catch(e){$('err').textContent=e.message;return;}
+  stop();
+  steps=tracePreen(arr);cur=0;render();
+}
+function render(){
+  const s=steps[cur];if(!s)return;
+  const n=s.a.length,box=$('cells');box.innerHTML='';
+  const oks=new Set(s.oks),sorted=new Set(s.sorted);
+  for(let i=0;i<n;i++){
+    const c=document.createElement('div');c.className='cell';
+    if(s.done||sorted.has(i))c.classList.add('safe');
+    if(s.ok&&s.ok.includes(i))c.classList.add('ok');
+    if(s.cmp&&s.cmp.includes(i))c.classList.add('cmp');
+    if(s.swap&&s.swap.includes(i))c.classList.add('swap');
+    let ptr='';
+    if(!s.done&&s.L<=s.R){if(i===s.L)ptr+='L';if(i===s.R)ptr+=(ptr?'/':'')+'R';}
+    c.innerHTML=`<span class="ptr">${ptr}</span>${s.a[i]}<span class="idx">${i}</span>`;
+    box.appendChild(c);
+    if(i<n-1){
+      const l=document.createElement('div');l.className='link';
+      if(s.broken===i){l.classList.add('broken');l.textContent='✂';}
+      else if(oks.has(i)){l.classList.add('on');l.textContent='🔗';}
+      else l.textContent='·';
+      box.appendChild(l);
+    }
+  }
+  $('msg').innerHTML=`${s.msg}<small>${s.why||''}</small>`;
+  $('cComps').textContent=s.comps;$('cSwaps').textContent=s.swaps;
+  $('cMoves').textContent=s.moves;$('cCost').textContent=s.comps+s.moves;
+  $('progress').textContent=`passo ${cur} de ${steps.length-1}`;
+  $('btnPrev').disabled=cur===0;$('btnNext').disabled=cur>=steps.length-1;
+  if(cur>=steps.length-1)stop();
+}
+function next(){if(cur<steps.length-1){cur++;render();}}
+function prev(){if(cur>0){cur--;render();}}
+function reset(){stop();cur=0;render();}
+function delay(){return 1400-Number($('speed').value)*120;}
+function play(){
+  if(timer){stop();return;}
+  if(cur>=steps.length-1)cur=0;
+  $('btnPlay').textContent='⏸ Pausar';
+  const tick=()=>{next();if(cur>=steps.length-1){stop();return;}timer=setTimeout(tick,delay());};
+  timer=setTimeout(tick,delay());
+}
+function stop(){if(timer){clearTimeout(timer);timer=null;}$('btnPlay').textContent='▶ Reproduzir';}
+
+$('btnLoad').onclick=load;
+$('btnReset').onclick=reset;$('btnPrev').onclick=prev;$('btnNext').onclick=next;$('btnPlay').onclick=play;
+$('inp').addEventListener('keydown',e=>{if(e.key==='Enter')load();});
+document.querySelectorAll('.preset,.try').forEach(b=>b.onclick=()=>{$('inp').value=b.dataset.v;load();
+  if(b.classList.contains('try'))window.scrollTo({top:0,behavior:'smooth'});});
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowRight'){e.preventDefault();next();}
+  else if(e.key==='ArrowLeft'){e.preventDefault();prev();}
+  else if(e.key===' '){e.preventDefault();play();}
+});
+load();
+</script>
+</body>
+</html>

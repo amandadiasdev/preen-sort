@@ -1,0 +1,1392 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fase 2 | Sandbox de cenários de ordenação</title>
+<meta name="description" content="Sandbox do TP1: monte cenários de teste, salve-os, ordene à mão contando operações e compare lado a lado com os 5 algoritmos clássicos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#f5f7fb; --surface:#fff; --ink:#182338; --muted:#5a6880; --line:#dde3ee;
+  --blue:#2447c9; --blue-l:#eaefff;
+  --mint:#0a6b50; --mint-l:#e4f5ed;
+  --amber:#9a5405; --amber-l:#fff2dc;
+  --red:#b02a3a; --red-l:#ffe9ec;
+  --violet:#5b32a8; --violet-l:#f1eaff;
+  --radius:14px;
+  font-family:"Fira Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.6;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink)}
+h1,h2,h3,h4,p,ul,ol{margin-top:0}
+h1{font-size:clamp(1.7rem,3.2vw,2.4rem);line-height:1.15;letter-spacing:-.03em;margin-bottom:10px;font-weight:700}
+h2{font-size:1.32rem;letter-spacing:-.015em;margin-bottom:12px}
+h3{font-size:1.03rem;margin-bottom:8px}
+p{margin-bottom:12px}
+code,pre,.mono{font-family:"Fira Code",ui-monospace,SFMono-Regular,Menlo,monospace}
+a{color:var(--blue)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);padding:8px 13px;font-weight:600}
+button:hover:not(:disabled){background:var(--blue-l);border-color:#b6c4f2}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button.primary:hover:not(:disabled){background:#17359e;color:#fff}
+button.danger{color:var(--red);border-color:#f0c4ca}
+button.danger:hover:not(:disabled){background:var(--red-l);border-color:var(--red)}
+button.tiny{padding:3px 8px;font-size:.8rem;border-radius:7px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+input,select,textarea{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink);max-width:100%}
+textarea{width:100%;font-family:"Fira Code",monospace;font-size:.88rem}
+:focus-visible{outline:3px solid #d78b12;outline-offset:3px}
+
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header.top{background:linear-gradient(160deg,#142139,#1f5c4a);color:#fff;padding:30px 0 24px}
+header.top p{color:#c9e5da;margin-bottom:0;max-width:74ch}
+.kicker{text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;font-weight:600;color:#8fd0b6;margin-bottom:8px}
+
+nav.tabs{position:sticky;top:0;z-index:30;background:rgba(245,247,251,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:9px;padding-bottom:9px}
+nav.tabs button{white-space:nowrap;border-radius:999px;padding:7px 14px;font-size:.93rem}
+nav.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.nowbar{background:#fff;border-bottom:1px solid var(--line)}
+.nowbar .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px;font-size:.88rem}
+.nowbar b{color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.07em;font-size:.72rem}
+.nowbar .vals{font-family:"Fira Code",monospace;font-weight:600;overflow-x:auto;white-space:nowrap;flex:1 1 240px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.76rem;font-weight:600;background:var(--blue-l);color:var(--blue)}
+.pill.ok{background:var(--mint-l);color:var(--mint)}
+.pill.no{background:var(--amber-l);color:var(--amber)}
+
+main{padding:22px 0 70px}
+.panel[hidden]{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px}
+.card>*:last-child{margin-bottom:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:940px){.grid2,.grid3{grid-template-columns:1fr}}
+.row-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.row-tools label{font-size:.85rem;color:var(--muted);font-weight:600}
+.row-tools .sep{flex:1 1 100%;height:0}
+
+.note{border-left:4px solid var(--blue);background:var(--blue-l);padding:12px 14px;border-radius:0 10px 10px 0;margin-bottom:14px}
+.note.warn{border-color:var(--amber);background:var(--amber-l)}
+.note.good{border-color:var(--mint);background:var(--mint-l)}
+.note.bad{border-color:var(--red);background:var(--red-l)}
+.note:last-child{margin-bottom:0}
+.small{font-size:.86rem;color:var(--muted)}
+
+/* vetor */
+.viz{background:#fbfcfe;border:1px solid var(--line);border-radius:12px;padding:14px 10px 10px;overflow-x:auto}
+.row{display:flex;gap:6px;align-items:flex-end;justify-content:center;min-height:132px}
+.cell{width:48px;flex:0 0 48px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;border-radius:7px 7px 3px 3px;background:#cdd8ee;border:2px solid #b7c6e6;color:#182338;display:flex;align-items:flex-end;justify-content:center;font-weight:700;font-size:.9rem;padding-bottom:3px;transition:height .16s ease,background .16s ease,border-color .16s ease}
+.idx{font-size:.7rem;color:var(--muted)}
+.cell.cmp .bar{background:#ffe2b0;border-color:var(--amber)}
+.cell.swap .bar{background:#ffc9d1;border-color:var(--red)}
+.cell.ok .bar{background:#cfeddf;border-color:var(--mint)}
+.cell.sorted .bar{background:#d9f0e5;border-color:#7cc6a8}
+.cell.pivot .bar{background:#e2d3ff;border-color:var(--violet)}
+.cell.out .bar{opacity:.32}
+.cell.hole .bar{background:repeating-linear-gradient(45deg,#eee,#eee 6px,#fff 6px,#fff 12px);border-style:dashed;border-color:#b9c2d2;color:#a6b0c2}
+.cell.blind .bar{color:#7d8ba3}
+.row.click .cell{cursor:pointer}
+.row.click .cell:hover .bar{border-color:var(--blue)}
+.cell.sel .bar{outline:3px solid var(--blue);outline-offset:2px}
+.cell .pick{font-size:.68rem;font-weight:700;color:var(--blue);height:14px}
+
+.counters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.counter{flex:1 1 120px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:8px 12px}
+.counter .n{font-size:1.3rem;font-weight:700;line-height:1.15;font-family:"Fira Code",monospace}
+.counter .l{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.counter.hi{background:var(--mint-l);border-color:#9dd3bd}
+
+.editor{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#fbfcfe;border:1px solid var(--line);border-radius:12px;min-height:64px;align-items:center}
+.item{display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 6px 4px}
+.item input{width:58px;text-align:center;font-family:"Fira Code",monospace;font-weight:700;padding:5px 4px}
+.item .mini{display:flex;gap:2px}
+.item .mini button{padding:1px 6px;font-size:.72rem;border-radius:6px;font-weight:700}
+
+ol.log{margin:0;padding-left:0;list-style:none;max-height:280px;overflow-y:auto;font-family:"Fira Code",monospace;font-size:.83rem}
+ol.log li{padding:5px 8px;border-bottom:1px solid var(--line);display:flex;gap:8px}
+ol.log li:nth-child(odd){background:#fafbfe}
+ol.log li .k{color:var(--muted);flex:0 0 30px}
+ol.log li.c{border-left:3px solid var(--amber)}
+ol.log li.s{border-left:3px solid var(--red)}
+ol.log li.m{border-left:3px solid var(--violet)}
+ul.known{margin:0;padding-left:0;list-style:none;max-height:280px;overflow-y:auto;font-family:"Fira Code",monospace;font-size:.83rem}
+ul.known li{padding:4px 8px;border-bottom:1px solid var(--line)}
+
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef2f9;font-weight:600}
+td.mono,th.mono{font-family:"Fira Code",monospace}
+tr.you td{background:var(--mint-l);font-weight:600}
+tr.pick td{background:var(--blue-l);font-weight:600}
+.tbl-scroll{overflow-x:auto}
+
+.saved{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.saved .s{border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:#fff}
+.saved .s h4{margin:0 0 4px;font-size:.98rem}
+.saved .s .v{font-family:"Fira Code",monospace;font-size:.82rem;color:var(--muted);word-break:break-word;margin-bottom:8px}
+.saved .s .acts{display:flex;gap:6px;flex-wrap:wrap}
+
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:940px){.vs{grid-template-columns:1fr}}
+.vs .side{border:1px solid var(--line);border-radius:12px;background:#fff;padding:13px}
+.vs .side h3{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vs .side .msg{font-size:.86rem;min-height:44px;color:var(--ink);background:#fbfcfe;border-radius:8px;padding:7px 9px;margin-top:8px}
+.progress{height:6px;background:#e6ebf5;border-radius:999px;overflow:hidden;margin:10px 0 2px}
+.progress i{display:block;height:100%;background:var(--blue);width:0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:13px;height:13px;border-radius:4px;display:inline-block;border:2px solid}
+.lg-cmp{background:#ffe2b0;border-color:var(--amber)}
+.lg-swap{background:#ffc9d1;border-color:var(--red)}
+.lg-sorted{background:#d9f0e5;border-color:#7cc6a8}
+.lg-sel{background:#fff;border-color:var(--blue)}
+kbd{font-family:"Fira Code",monospace;font-size:.78rem;background:#eef2f9;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="kicker">Trabalho Prático 1 · Fase 2 do plano de ação</div>
+    <h1>Sandbox de cenários</h1>
+    <p>Monte o vetor que quiser, salve para reusar depois, <b>ordene com as próprias mãos</b> pagando o mesmo preço
+    que os algoritmos pagam, e depois assista <b>lado a lado</b> a sua ordenação contra a dos 5 clássicos.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Seções">
+  <div class="wrap" id="tabs"></div>
+</nav>
+
+<div class="nowbar">
+  <div class="wrap">
+    <b>Cenário atual</b>
+    <span class="pill" id="nbName">aleatório</span>
+    <span class="vals" id="nbVals">[]</span>
+    <span class="pill" id="nbSorted">—</span>
+  </div>
+</div>
+
+<main><div class="wrap">
+
+<!-- ============ REGRAS ============ -->
+<section class="panel" id="p-regras">
+  <div class="card">
+    <h2>As regras do jogo, em uma página</h2>
+    <p>Aqui você vai ordenar vetores <b>na mão</b>. Para a comparação com os algoritmos ser honesta, você paga
+    exatamente o mesmo que o código do professor paga. São só três operações:</p>
+    <div class="grid3">
+      <div class="note">
+        <b>🔍 Comparar (i, j)</b><br>
+        Pergunta: "quem é maior?". Custa <b>1 comparação</b>.<br>
+        <span class="small">Igual a <span class="mono">comps += 1</span> no <span class="mono">classical.py</span>.</span>
+      </div>
+      <div class="note warn">
+        <b>🔄 Trocar (i, j)</b><br>
+        Duas posições trocam de conteúdo. Custa <b>2 movimentações</b>.<br>
+        <span class="small">Igual a <span class="mono">a[i], a[j] = a[j], a[i]</span> com <span class="mono">moves += 2</span>.</span>
+      </div>
+      <div class="note good">
+        <b>↪️ Mover (de i para j)</b><br>
+        Tira um elemento e o encaixa em outra posição, empurrando os do meio. Custa <b>distância + 2</b> movimentações.<br>
+        <span class="small">Igual ao Insertion Sort: 1 para guardar em <span class="mono">key</span>, uma por empurrão, 1 para soltar.</span>
+      </div>
+    </div>
+    <div class="note good" style="margin-top:14px">
+      <b>Teste de sanidade (feito de verdade):</b> ordenar à mão imitando o <b>Selection Sort</b> reproduz, número por
+      número, as comparações e movimentações de <span class="mono">selection_sort()</span>. Imitando o
+      <b>Insertion Sort</b>, as comparações batem sempre, e as movimentações batem sempre que a carta realmente anda.
+    </div>
+    <div class="note warn">
+      <b>A única diferença, e ela é interessante:</b> quando a carta já está no lugar certo, o
+      <span class="mono">insertion_sort()</span> do professor <b>ainda paga 2 movimentações</b> (linhas 71 e 82:
+      guarda em <span class="mono">key</span> e devolve para a mesma posição). Aqui, mover distância 0 custa 0.<br><br>
+      Ou seja, num vetor já ordenado o código marca <b>2·(n-1) movimentações</b> e você marca <b>0</b>. Não é erro do
+      professor nem daqui: é uma escolha de implementação. Muitas versões do Insertion Sort só escrevem de volta
+      quando houve deslocamento, e economizam exatamente essas movimentações. <b>Guarde essa observação:</b> ela é o
+      tipo de detalhe fino que rende pontos na análise crítica do TP1.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Modo vendado: sentir o que o algoritmo sente</h2>
+    <p>Você ordena 10 cartas em segundos porque <b>enxerga todas de uma vez</b>. O algoritmo não enxerga: ele só
+    descobre alguma coisa quando <b>paga uma comparação</b>. É por isso que ele parece "burro" e gasta tanto.</p>
+    <p>Ligue o <b>modo vendado</b> na aba de ordenar à mão: os valores viram <span class="mono">?</span> e você só
+    descobre relações comparando. Aí a sua contagem passa a ser comparável de verdade com a do algoritmo.</p>
+    <div class="note warn" style="margin-bottom:0">
+      <b>Por que isso importa no TP1:</b> a conta de comparações de um algoritmo é justamente a conta de
+      <b>quanta informação ele precisou comprar</b> para ter certeza da ordem final. Um algoritmo autoral bom é
+      aquele que compra pouca informação e não desperdiça a que já comprou.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Roteiro sugerido</h2>
+    <ol>
+      <li><b>1 · Cenário:</b> escolha um caso pronto ou monte o seu. Salve os que quiser reusar.</li>
+      <li><b>2 · Ordenar à mão:</b> ordene com as três operações. O log guarda tudo.</li>
+      <li><b>3 · Comparar:</b> assista sua ordenação e a de um clássico rodando lado a lado, e veja o placar.</li>
+      <li><b>4 · Experimentos:</b> sorteie centenas de vetores, rode todos os algoritmos e veja quem ganha em média. Exporte os logs em JSON.</li>
+    </ol>
+    <p class="small" style="margin-bottom:0">Atalhos na aba 2: <kbd>c</kbd> comparar · <kbd>t</kbd> trocar ·
+    <kbd>m</kbd> mover · <kbd>z</kbd> desfazer · <kbd>Esc</kbd> limpar seleção.</p>
+  </div>
+</section>
+
+<!-- ============ CENÁRIO ============ -->
+<section class="panel" id="p-cenario" hidden>
+  <div class="card">
+    <h2>Casos representativos prontos</h2>
+    <p class="small">Os seis primeiros são os casos exigidos pelo enunciado do TP1. Os outros são armadilhas
+    clássicas que vale a pena ter no bolso.</p>
+    <div class="row-tools">
+      <label for="preset">Caso</label>
+      <select id="preset">
+        <optgroup label="Exigidos pelo TP1">
+          <option value="empty">1 · Vetor vazio</option>
+          <option value="one">2 · Um elemento</option>
+          <option value="sorted">3 · Já ordenado</option>
+          <option value="dups">4 · Com elementos repetidos</option>
+          <option value="reverse">5 · Ordem inversa</option>
+          <option value="random" selected>6 · Aleatório</option>
+        </optgroup>
+        <optgroup label="Armadilhas extras">
+          <option value="almost">Quase ordenado</option>
+          <option value="equal">Todos iguais</option>
+          <option value="saw">Serrote (sobe e desce)</option>
+          <option value="organ">Órgão de tubos (sobe e volta)</option>
+          <option value="lastmin">Menor no fim</option>
+        </optgroup>
+      </select>
+      <label for="size">n</label>
+      <input id="size" type="number" min="0" max="60" value="10" style="width:70px">
+      <button id="gen" class="primary">Usar este caso</button>
+      <span class="sep"></span>
+      <label for="paste">Colar lista</label>
+      <input id="paste" type="text" placeholder="ex.: 5, 3, 9, 1, 1, 8" style="flex:1 1 260px">
+      <button id="usePaste">Usar</button>
+    </div>
+    <div id="presetWhy"></div>
+  </div>
+
+  <div class="card">
+    <h2>Monte o seu cenário</h2>
+    <p class="small">Clique no número para editar. Use ◀ ▶ para mudar a ordem inicial e ✕ para remover.</p>
+    <div class="editor" id="editor"></div>
+    <div class="row-tools" style="margin-top:12px;margin-bottom:0">
+      <button id="addItem">+ Adicionar item</button>
+      <button id="shuffle">🔀 Embaralhar</button>
+      <button id="invert">↕️ Inverter</button>
+      <button id="sortIt">↗️ Ordenar</button>
+      <button id="clearIt" class="danger">Limpar tudo</button>
+      <span class="sep"></span>
+      <label for="saveName">Salvar como</label>
+      <input id="saveName" type="text" placeholder="nome do cenário" style="flex:1 1 200px">
+      <button id="save" class="primary">💾 Salvar cenário</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cenários salvos <span class="pill" id="savedCount">0</span></h2>
+    <div id="storageWarn"></div>
+    <div class="saved" id="savedList"></div>
+    <div class="row-tools" style="margin-top:14px;margin-bottom:0">
+      <button id="exportAll">⬇️ Exportar todos (JSON)</button>
+      <button id="importBtn">⬆️ Importar JSON</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+      <span class="small">Os cenários ficam salvos no seu navegador, presos a este arquivo. Exporte para levar para outro computador.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MANUAL ============ -->
+<section class="panel" id="p-manual" hidden>
+  <div class="card">
+    <div class="row-tools" style="margin-bottom:10px">
+      <button data-act="cmp" id="bCmp">🔍 Comparar <kbd>c</kbd></button>
+      <button data-act="swap" id="bSwap">🔄 Trocar <kbd>t</kbd></button>
+      <button data-act="move" id="bMove">↪️ Mover <kbd>m</kbd></button>
+      <button id="mUndo">↩️ Desfazer <kbd>z</kbd></button>
+      <button id="mReset" class="danger">Reiniciar</button>
+      <span class="sep"></span>
+      <label><input type="checkbox" id="mBlind"> 🙈 Modo vendado (só descobre comparando)</label>
+      <label style="margin-left:10px"><input type="checkbox" id="mAuto" checked> mostrar dica de seleção</label>
+    </div>
+
+    <div class="viz">
+      <div class="row click" id="mRow"></div>
+    </div>
+    <div class="legend">
+      <span><i class="lg-sel"></i> selecionado</span>
+      <span><i class="lg-cmp"></i> comparação</span>
+      <span><i class="lg-swap"></i> movimentação</span>
+      <span><i class="lg-sorted"></i> ordenado</span>
+    </div>
+
+    <div id="mHint" class="note" style="margin-top:12px">Clique em duas posições e escolha uma operação.</div>
+
+    <div class="counters">
+      <div class="counter"><div class="n" id="mComp">0</div><div class="l">Comparações</div></div>
+      <div class="counter"><div class="n" id="mMove">0</div><div class="l">Movimentações</div></div>
+      <div class="counter"><div class="n" id="mTotal">0</div><div class="l">Custo total</div></div>
+      <div class="counter" id="mStatusBox"><div class="n" id="mStatus">—</div><div class="l">Situação</div></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card" style="margin-bottom:0">
+      <h3>Log de operações <span class="pill" id="mLogCount">0</span></h3>
+      <ol class="log" id="mLog"></ol>
+      <div class="row-tools" style="margin-top:10px;margin-bottom:0">
+        <button id="mExport" class="tiny">⬇️ Exportar log (JSON)</button>
+        <span class="small">Guarde o log: ele é a matéria-prima da Fase 3, quando você for extrair a sua lógica.</span>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <h3>O que você já sabe <span class="pill" id="mKnownCount">0</span></h3>
+      <p class="small">Cada linha aqui custou 1 comparação. Elas seguem os elementos, não as posições: se você trocar
+      duas cartas de lugar, o que você sabe sobre elas continua valendo.</p>
+      <ul class="known" id="mKnown"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMPARAR ============ -->
+<section class="panel" id="p-comparar" hidden>
+  <div class="card">
+    <h2 id="cTitle">Você contra o algoritmo</h2>
+    <div class="row-tools">
+      <label for="cLeft">Lado esquerdo</label>
+      <select id="cLeft">
+        <option value="you" selected>🧑 Você (ordenação manual)</option>
+        <option value="bubble">🫧 Bubble Sort</option>
+        <option value="selection">🔍 Selection Sort</option>
+        <option value="insertion">🃏 Insertion Sort</option>
+        <option value="merge">🧩 Merge Sort</option>
+        <option value="quick">⚡ Quick Sort</option>
+        <option value="preen">🪶 Preen Sort</option>
+      </select>
+      <label for="cAlgo">Lado direito</label>
+      <select id="cAlgo">
+        <option value="bubble">🫧 Bubble Sort</option>
+        <option value="selection">🔍 Selection Sort</option>
+        <option value="insertion" selected>🃏 Insertion Sort</option>
+        <option value="merge">🧩 Merge Sort</option>
+        <option value="quick">⚡ Quick Sort</option>
+        <option value="preen">🪶 Preen Sort</option>
+      </select>
+      <button id="cFirst" class="tiny">⏮</button>
+      <button id="cPrev" class="tiny">◀</button>
+      <button id="cPlay" class="primary">▶ Rodar os dois</button>
+      <button id="cNext" class="tiny">▶</button>
+      <button id="cLast" class="tiny">⏭</button>
+      <label for="cSpeed">Velocidade</label>
+      <input id="cSpeed" type="range" min="1" max="10" value="6" style="width:110px">
+    </div>
+    <div id="cWarn"></div>
+
+    <div class="vs">
+      <div class="side">
+        <h3><span id="cYouName">🧑 Você</span> <span class="pill" id="cYouCost">0</span></h3>
+        <div class="viz"><div class="row" id="cYouRow"></div></div>
+        <div class="progress"><i id="cYouProg"></i></div>
+        <div class="msg" id="cYouMsg"></div>
+      </div>
+      <div class="side">
+        <h3><span id="cAlgoName">Algoritmo</span> <span class="pill" id="cAlgoCost">0</span></h3>
+        <div class="viz"><div class="row" id="cAlgoRow"></div></div>
+        <div class="progress"><i id="cAlgoProg"></i></div>
+        <div class="msg" id="cAlgoMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Placar no mesmo vetor inicial</h3>
+    <div class="tbl-scroll"><table id="cTable"></table></div>
+    <div id="cInsight" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- ============ EXPERIMENTOS ============ -->
+<section class="panel" id="p-experimentos" hidden>
+  <div class="card">
+    <h2>Experimentos em larga escala</h2>
+    <p class="small">Sorteia N vetores, roda os seis algoritmos em cada um e resume. Os logs de cada cenário podem ser
+    exportados em JSON. Com uma semente fixa o experimento é reproduzível: a mesma semente gera os mesmos vetores.</p>
+    <div class="row-tools">
+      <label for="xN">Cenários (N)</label>
+      <input id="xN" type="number" min="1" max="2000" value="100" style="width:80px">
+      <label for="xPreset">Distribuição</label>
+      <select id="xPreset">
+        <option value="random" selected>Aleatório</option>
+        <option value="almost">Quase ordenado</option>
+        <option value="dups">Com repetidos</option>
+        <option value="reverse">Ordem inversa</option>
+        <option value="sorted">Já ordenado</option>
+        <option value="saw">Serrote</option>
+        <option value="organ">Órgão de tubos</option>
+        <option value="lastmin">Menor no fim</option>
+        <option value="equal">Todos iguais</option>
+      </select>
+      <label for="xMin">n mínimo</label>
+      <input id="xMin" type="number" min="0" max="60" value="7" style="width:64px">
+      <label for="xMax">n máximo</label>
+      <input id="xMax" type="number" min="0" max="60" value="12" style="width:64px">
+      <label for="xSeed">Semente</label>
+      <input id="xSeed" type="text" placeholder="vazia = sorteia" style="width:120px">
+      <button id="xRun" class="primary">▶ Rodar experimento</button>
+    </div>
+    <div id="xStatus"></div>
+  </div>
+
+  <div class="card" id="xResultsCard" hidden>
+    <h3>Resumo por algoritmo <span class="pill" id="xMeta"></span></h3>
+    <p class="small">Ordenado pelo custo total médio. "Vitórias" conta em quantos cenários o algoritmo teve o menor
+    custo total (empates contam para todos os empatados). "Posição média" é a colocação média no placar de cada cenário.</p>
+    <div class="tbl-scroll"><table id="xTable"></table></div>
+    <div id="xInsight" style="margin-top:12px"></div>
+    <div class="row-tools" style="margin-top:12px">
+      <button id="xExportSummary">⬇️ Resumo + vetores (JSON)</button>
+      <button id="xExportCSV">⬇️ Tabela por cenário (CSV)</button>
+      <button id="xExportLogs">⬇️ Logs completos (JSON)</button>
+      <label><input type="checkbox" id="xIncludeArrays"> incluir o vetor após cada passo nos logs</label>
+    </div>
+    <div id="xLogWarn"></div>
+  </div>
+
+  <div class="card" id="xPerCard" hidden>
+    <h3>Resultado por cenário <span class="pill" id="xPerCount">0</span></h3>
+    <p class="small">Custo total (comparações + movimentações) de cada algoritmo. Clique em uma linha para carregar o vetor
+    como cenário atual e vê-lo nas abas 2 e 3.</p>
+    <div class="tbl-scroll"><table id="xPer"></table></div>
+  </div>
+</section>
+
+</div></main>
+
+<script>
+"use strict";
+
+/* ==========================================================
+   1. ALGORITMOS CLÁSSICOS INSTRUMENTADOS
+   Portados linha a linha de codigo/python/classical.py.
+   Contadores conferidos contra a saída real do Python.
+   ========================================================== */
+const rangeArr=(a,b)=>{const r=[];for(let k=a;k<=b;k++)r.push(k);return r;};
+
+function traceBubble(arr){
+  const S=[],a=[...arr],n=a.length;let comps=0,moves=0;
+  const push=(line,e={})=>S.push({line,a:[...a],comps,moves,...e});
+  push(15,{msg:'Copio o vetor. Nada comparado ainda.'});
+  if(n<=1){push(31,{msg:'0 ou 1 elemento: nada a fazer.',done:true});return S;}
+  for(let i=0;i<n;i++){
+    const sorted=rangeArr(n-i,n-1);
+    push(20,{msg:`Passada nº ${i+1}.`,sorted});
+    let swapped=false;
+    for(let j=0;j<n-i-1;j++){
+      comps++;
+      push(23,{msg:`Comparo vizinhos ${a[j]} e ${a[j+1]}.`,cmp:[j,j+1],sorted});
+      if(a[j]>a[j+1]){
+        const x=a[j],y=a[j+1];[a[j],a[j+1]]=[a[j+1],a[j]];moves+=2;swapped=true;
+        push(25,{msg:`${x} > ${y}: trocam (2 movimentações).`,swap:[j,j+1],sorted});
+      }else push(24,{msg:`${a[j]} não é maior que ${a[j+1]}: sigo.`,ok:[j,j+1],sorted});
+    }
+    if(!swapped){push(29,{msg:'Passada sem nenhuma troca: já está ordenado, paro cedo.',sorted:rangeArr(0,n-1)});break;}
+  }
+  push(31,{msg:'Ordenado.',done:true,sorted:rangeArr(0,n-1)});
+  return S;
+}
+function traceSelection(arr){
+  const S=[],a=[...arr],n=a.length;let comps=0,moves=0;
+  const push=(line,e={})=>S.push({line,a:[...a],comps,moves,...e});
+  push(40,{msg:'Copio o vetor.'});
+  if(n<=1){push(55,{msg:'0 ou 1 elemento: nada a fazer.',done:true});return S;}
+  for(let i=0;i<n;i++){
+    let min=i;const sorted=rangeArr(0,i-1);
+    push(46,{msg:`Vou resolver a posição ${i}. Candidato inicial: ${a[i]}.`,sorted,cmp:[i],pt:{min:i}});
+    for(let j=i+1;j<n;j++){
+      comps++;
+      push(48,{msg:`${a[j]} é menor que o candidato ${a[min]}?`,sorted,cmp:[j],pt:{min}});
+      if(a[j]<a[min]){min=j;push(50,{msg:`Novo menor: ${a[j]} (só anoto, não movo).`,sorted,pt:{min}});}
+    }
+    if(min!==i){
+      const x=a[i],y=a[min];[a[i],a[min]]=[a[min],a[i]];moves+=2;
+      push(52,{msg:`Uma única troca: ${y} vai para a posição ${i}.`,swap:[i,min],sorted});
+    }else push(51,{msg:`O menor já estava na posição ${i}: zero movimentação.`,sorted:rangeArr(0,i),ok:[i]});
+  }
+  push(55,{msg:'Ordenado.',done:true,sorted:rangeArr(0,n-1)});
+  return S;
+}
+function traceInsertion(arr){
+  const S=[],a=[...arr],n=a.length;let comps=0,moves=0;
+  const push=(line,e={})=>S.push({line,a:[...a],comps,moves,...e});
+  push(64,{msg:'A "mão" começa com a carta da posição 0.',sorted:n?[0]:[]});
+  if(n<=1){push(84,{msg:'0 ou 1 elemento: nada a fazer.',done:true});return S;}
+  for(let i=1;i<n;i++){
+    const key=a[i];moves++;
+    push(70,{msg:`Pego a carta ${key} (guardar já custa 1 movimentação).`,key,sorted:rangeArr(0,i-1)});
+    let j=i-1;
+    while(j>=0){
+      comps++;
+      push(74,{msg:`${a[j]} é maior que ${key}?`,key,cmp:[j],hole:j+1,sorted:rangeArr(0,i-1)});
+      if(a[j]>key){
+        const moved=a[j];a[j+1]=a[j];moves++;
+        push(76,{msg:`Sim: empurro ${moved} para a direita (1 movimentação).`,key,swap:[j+1],hole:j,sorted:rangeArr(0,i-1)});
+        j--;
+      }else{push(80,{msg:`Não: achei o lugar de ${key}.`,key,ok:[j],hole:j+1,sorted:rangeArr(0,i-1)});break;}
+    }
+    a[j+1]=key;moves++;
+    push(81,{msg:`Solto ${key} na posição ${j+1} (1 movimentação).`,swap:[j+1],sorted:rangeArr(0,i)});
+  }
+  push(84,{msg:'Ordenado.',done:true,sorted:rangeArr(0,n-1)});
+  return S;
+}
+function traceMerge(arr){
+  const S=[],disp=[...arr],n=disp.length;let comps=0,moves=0;
+  const push=(line,e={})=>S.push({line,a:[...disp],comps,moves,...e});
+  if(n<=1){push(97,{msg:'0 ou 1 elemento: devolve na hora.',done:true});return S;}
+  push(94,{msg:'Copio o vetor. Vou quebrar em pedaços e fundir.'});
+  function rec(lst,off){
+    if(lst.length<=1){push(104,{msg:`Pedaço [${lst.join(', ')}] já está ordenado sozinho.`,range:[off,off+lst.length-1]});return lst;}
+    const mid=Math.floor(lst.length/2);
+    push(106,{msg:`Corto [${lst.join(', ')}] no meio.`,range:[off,off+lst.length-1]});
+    const left=rec(lst.slice(0,mid),off),right=rec(lst.slice(mid),off+mid);
+    const merged=[];let i=0,j=0;
+    push(110,{msg:'Funde as duas metades ordenadas.',range:[off,off+lst.length-1],left,right,out:[],li:0,ri:0});
+    while(i<left.length&&j<right.length){
+      comps++;
+      push(113,{msg:`Comparo frentes: ${left[i]} e ${right[j]}.`,range:[off,off+lst.length-1],left,right,out:[...merged],li:i,ri:j});
+      if(left[i]<=right[j]){merged.push(left[i]);moves++;i++;
+        push(115,{msg:`${left[i-1]} sai primeiro (empate vai para a esquerda: estabilidade).`,range:[off,off+lst.length-1],left,right,out:[...merged],li:i,ri:j});}
+      else{merged.push(right[j]);moves++;j++;
+        push(119,{msg:`${right[j-1]} é menor: sai primeiro.`,range:[off,off+lst.length-1],left,right,out:[...merged],li:i,ri:j});}
+    }
+    while(i<left.length){merged.push(left[i]);moves++;i++;
+      push(124,{msg:`Direita acabou: despejo ${left[i-1]} sem comparar.`,range:[off,off+lst.length-1],left,right,out:[...merged],li:i,ri:j});}
+    while(j<right.length){merged.push(right[j]);moves++;j++;
+      push(129,{msg:`Esquerda acabou: despejo ${right[j-1]} sem comparar.`,range:[off,off+lst.length-1],left,right,out:[...merged],li:i,ri:j});}
+    for(let k=0;k<merged.length;k++)disp[off+k]=merged[k];
+    push(133,{msg:`Pedaço pronto: [${merged.join(', ')}].`,range:[off,off+merged.length-1],sorted:rangeArr(off,off+merged.length-1)});
+    return merged;
+  }
+  rec([...disp],0);
+  push(136,{msg:'Ordenado.',done:true,sorted:rangeArr(0,n-1)});
+  return S;
+}
+function traceQuick(arr){
+  const S=[],a=[...arr],n=a.length;let comps=0,moves=0;
+  const push=(line,e={})=>S.push({line,a:[...a],comps,moves,...e});
+  if(n<=1){push(148,{msg:'0 ou 1 elemento: devolve na hora.',done:true});return S;}
+  push(145,{msg:'Copio o vetor. Vou escolher um pivô.'});
+  function med3(low,high){
+    const mid=Math.floor((low+high)/2);comps+=3;
+    push(155,{msg:`Mediana de três (${a[low]}, ${a[mid]}, ${a[high]}). O código já soma 3 comparações aqui.`,range:[low,high],cmp:[low,mid,high]});
+    if(a[low]>a[mid]){[a[low],a[mid]]=[a[mid],a[low]];moves+=2;push(157,{msg:'Troco início e meio.',range:[low,high],swap:[low,mid]});}
+    if(a[low]>a[high]){[a[low],a[high]]=[a[high],a[low]];moves+=2;push(160,{msg:'Troco início e fim.',range:[low,high],swap:[low,high]});}
+    if(a[mid]>a[high]){[a[mid],a[high]]=[a[high],a[mid]];moves+=2;push(163,{msg:'Troco meio e fim.',range:[low,high],swap:[mid,high]});}
+    push(165,{msg:`Pivô escolhido: ${a[mid]}.`,range:[low,high],pivotIdx:mid});
+    return mid;
+  }
+  function rec(low,high){
+    if(low>=high){push(169,{msg:`Pedaço [${low}..${high}]: nada a fazer.`,range:[low,high]});return;}
+    const pi=med3(low,high),pivot=a[pi];
+    push(173,{msg:`Pivô = ${pivot}. Menores à esquerda, maiores à direita.`,range:[low,high],pivotIdx:pi,pivot});
+    let i=low,j=high;
+    while(i<=j){
+      for(;;){comps++;push(181,{msg:`Esquerda: ${a[i]} < ${pivot}?`,range:[low,high],cmp:[i],pt:{i,j},pivot});if(a[i]<pivot)i++;else break;}
+      for(;;){comps++;push(187,{msg:`Direita: ${a[j]} > ${pivot}?`,range:[low,high],cmp:[j],pt:{i,j},pivot});if(a[j]>pivot)j--;else break;}
+      if(i<=j){
+        if(i!==j){const x=a[i],y=a[j];[a[i],a[j]]=[a[j],a[i]];moves+=2;
+          push(193,{msg:`${x} e ${y} estão do lado errado: trocam.`,range:[low,high],swap:[i,j],pt:{i,j},pivot});}
+        i++;j--;
+        push(196,{msg:'Ponteiros avançam.',range:[low,high],pt:{i,j},pivot});
+      }
+    }
+    push(198,{msg:`Partição pronta: [${low}..${j}] menores, [${i}..${high}] maiores.`,range:[low,high],pt:{i,j},pivot});
+    if(low<j)rec(low,j);
+    if(i<high)rec(i,high);
+  }
+  rec(0,n-1);
+  push(204,{msg:'Ordenado.',done:true,sorted:rangeArr(0,n-1)});
+  return S;
+}
+/* Algoritmo autoral: varredura pelas duas pontas + reparo local com memória
+   de pares garantidos. Custos: comparar = 1, trocar vizinhos = 2. */
+function tracePreen(arr){
+  const S=[],a=[...arr],n=a.length;let comps=0,moves=0;
+  const ok=new Set();                 // índices k tais que a[k] <= a[k+1] está garantido
+  const safe=()=>{                    // células com os dois pares vizinhos garantidos
+    const r=[];for(let k=0;k<n;k++){if((k===0||ok.has(k-1))&&(k===n-1||ok.has(k)))r.push(k);}return r;
+  };
+  const push=(line,e={})=>S.push({line,a:[...a],comps,moves,sorted:safe(),...e});
+  push(0,{msg:'Copio o vetor. Memória de pares garantidos vazia.'});
+  if(n<=1){push(0,{msg:'0 ou 1 elemento: nada a fazer.',done:true,sorted:rangeArr(0,n-1)});return S;}
+  function verifica(k,why){
+    if(k<0||k+1>n-1)return;
+    comps++;
+    push(0,{msg:`${why}: comparo o par (${k},${k+1}) = ${a[k]} e ${a[k+1]}.`,cmp:[k,k+1]});
+    if(a[k]>a[k+1]){
+      const x=a[k],y=a[k+1];[a[k],a[k+1]]=[a[k+1],a[k]];moves+=2;ok.add(k);
+      push(0,{msg:`${x} > ${y}: trocam (2 movimentações). Par (${k},${k+1}) garantido.`,swap:[k,k+1]});
+      for(const v of [k-1,k+1]){
+        if(ok.has(v)){
+          ok.delete(v);
+          push(0,{msg:`A troca pode ter estragado o par (${v},${v+1}), que estava garantido. Apago a garantia e reconfiro.`,cmp:[v,v+1]});
+          verifica(v,'Cascata');
+        }
+      }
+    }else{
+      ok.add(k);
+      push(0,{msg:`${a[k]} não é maior que ${a[k+1]}: par (${k},${k+1}) garantido.`,ok:[k,k+1]});
+    }
+  }
+  let L=0,R=n-2;
+  while(L<=R){
+    if(!ok.has(L))verifica(L,'Ponta esquerda');
+    else push(0,{msg:`Par (${L},${L+1}) já garantido pela cascata: pulo.`,ok:[L,L+1]});
+    if(R!==L){
+      if(!ok.has(R))verifica(R,'Ponta direita');
+      else push(0,{msg:`Par (${R},${R+1}) já garantido pela cascata: pulo.`,ok:[R,R+1]});
+    }
+    L++;R--;
+  }
+  push(0,{msg:`Ordenado: os ${n-1} pares vizinhos estão garantidos.`,done:true,sorted:rangeArr(0,n-1)});
+  return S;
+}
+const ALGOS={
+  bubble:{name:'🫧 Bubble Sort',trace:traceBubble},
+  selection:{name:'🔍 Selection Sort',trace:traceSelection},
+  insertion:{name:'🃏 Insertion Sort',trace:traceInsertion},
+  merge:{name:'🧩 Merge Sort',trace:traceMerge},
+  quick:{name:'⚡ Quick Sort',trace:traceQuick},
+  preen:{name:'🪶 Preen Sort',trace:tracePreen}
+};
+const ORDER=['bubble','selection','insertion','merge','quick','preen'];
+
+/* ==========================================================
+   2. MOTOR DA ORDENAÇÃO MANUAL (funções puras, testáveis)
+   ========================================================== */
+function opCost(op){
+  if(op.t==='cmp')return{c:1,m:0};
+  if(op.t==='swap')return{c:0,m:(op.i===op.j?0:2)};
+  if(op.t==='move')return{c:0,m:(op.i===op.j?0:Math.abs(op.i-op.j)+2)};
+  return{c:0,m:0};
+}
+function applyOp(items,op){
+  const a=[...items];
+  if(op.t==='swap'&&op.i!==op.j){const x=a[op.i];a[op.i]=a[op.j];a[op.j]=x;}
+  if(op.t==='move'&&op.i!==op.j){const [x]=a.splice(op.i,1);a.splice(op.j,0,x);}
+  return a;
+}
+function opText(items,op){
+  const vi=items[op.i],vj=items[op.j];
+  if(op.t==='cmp'){
+    const s=vi.v<vj.v?'<':(vi.v>vj.v?'>':'=');
+    return `comparar(${op.i}, ${op.j}) → ${vi.v} ${s} ${vj.v}`;
+  }
+  if(op.t==='swap')return `trocar(${op.i}, ${op.j}) → ${vi.v} ⇄ ${vj.v}`;
+  return `mover(${op.i} → ${op.j}) → carta ${vi.v} anda ${Math.abs(op.i-op.j)} casa(s)`;
+}
+function isSorted(items){
+  for(let k=1;k<items.length;k++) if(items[k-1].v>items[k].v) return false;
+  return true;
+}
+/** Reconstrói todos os quadros da ordenação manual a partir do vetor inicial e do log. */
+function manualFrames(initial,ops){
+  let items=initial.map(x=>({...x}));
+  let c=0,m=0;
+  const F=[{items:items.map(x=>({...x})),comps:0,moves:0,msg:'Vetor inicial. Nenhuma operação ainda.',hl:{}}];
+  ops.forEach(op=>{
+    const txt=opText(items,op),cost=opCost(op);
+    const hl={};
+    if(op.t==='cmp')hl.cmp=[op.i,op.j];
+    else hl.swap=[op.i,op.j];
+    c+=cost.c;m+=cost.m;
+    items=applyOp(items,op);
+    F.push({items:items.map(x=>({...x})),comps:c,moves:m,msg:txt,hl});
+  });
+  return F;
+}
+
+/* ==========================================================
+   3. CENÁRIOS
+   ========================================================== */
+const PRESET_WHY={
+  empty:'<b>Por que testar:</b> é o caso que quebra implementações desatentas (índice -1, laço que roda uma vez a mais). Todos os cinco clássicos devolvem 0 comparações e 0 movimentações aqui.',
+  one:'<b>Por que testar:</b> nenhum algoritmo pode fazer uma única comparação com um elemento só. Se o seu contador não zerar, há um laço rodando à toa.',
+  sorted:'<b>Por que testar:</b> separa quem tem parada antecipada de quem não tem. Bubble e Insertion custam O(n); Selection e Quick continuam pagando caro.',
+  dups:'<b>Por que testar:</b> revela estabilidade e o comportamento do pivô. No Quick Sort com mediana de três, muitos elementos iguais fazem os ponteiros se cruzarem cedo.',
+  reverse:'<b>Por que testar:</b> é o pior caso dos quadráticos. Cada elemento precisa atravessar o vetor inteiro.',
+  random:'<b>Por que testar:</b> é o caso médio, o mais parecido com dados reais. Rode várias vezes: o número de comparações muda a cada sorteio.',
+  almost:'<b>Por que testar:</b> é o cenário do mundo real (dados que chegam quase em ordem). É onde o Insertion Sort brilha e vira peça de algoritmos híbridos.',
+  equal:'<b>Por que testar:</b> caso extremo de repetição. Bubble e Insertion terminam em O(n); o Quick com mediana de três ainda paga as 3 comparações fixas por chamada.',
+  saw:'<b>Por que testar:</b> alterna subidas e descidas, então não favorece ninguém. Bom para caso médio controlado, sem sorteio.',
+  organ:'<b>Por que testar:</b> sobe até o meio e desce. A metade final está invertida, o que castiga algoritmos que assumem ordem local.',
+  lastmin:'<b>Por que testar:</b> vetor ordenado com o menor elemento no fim. Uma única carta fora do lugar já destrói a parada antecipada do Bubble.'
+};
+function makeArray(preset,n){
+  n=Math.max(0,Math.min(60,n|0));
+  if(preset==='empty')return[];
+  if(preset==='one')return[7];
+  const base=[];for(let k=0;k<n;k++)base.push(k+1);
+  switch(preset){
+    case'sorted':return base;
+    case'reverse':return base.slice().reverse();
+    case'equal':return base.map(()=>5);
+    case'lastmin':return n?base.slice(1).concat([base[0]]):[];
+    case'saw':{const r=[];const p=Math.max(2,Math.round(n/3));
+      for(let k=0;k<n;k++)r.push(1+(k%p)*2);return r;}
+    case'organ':{const r=[];for(let k=0;k<n;k++)r.push(k<n/2?k+1:n-k);return r;}
+    case'dups':{const r=[],m=Math.max(1,Math.ceil(n/3));
+      for(let k=0;k<n;k++)r.push(1+Math.floor(Math.random()*m));return r;}
+    case'almost':{const r=base.slice(),s=Math.max(1,Math.floor(n/6));
+      for(let k=0;k<s&&n>1;k++){const p=Math.floor(Math.random()*(n-1));[r[p],r[p+1]]=[r[p+1],r[p]];}
+      return r;}
+    default:{const r=[];for(let k=0;k<n;k++)r.push(1+Math.floor(Math.random()*Math.max(9,n*2)));return r;}
+  }
+}
+const parseList=t=>t.split(/[\s,;]+/).filter(Boolean).map(Number).filter(Number.isFinite).slice(0,60);
+
+/* ==========================================================
+   4. ARMAZENAMENTO
+   ========================================================== */
+const KEY='tp1-cenarios-v1';
+let storageOK=true;
+function loadSaved(){
+  try{const raw=localStorage.getItem(KEY);return raw?JSON.parse(raw):[];}
+  catch(e){storageOK=false;return [];}
+}
+function persist(list){
+  try{localStorage.setItem(KEY,JSON.stringify(list));return true;}
+  catch(e){storageOK=false;return false;}
+}
+let SAVED=loadSaved();
+
+/* ==========================================================
+   5. ESTADO E RENDER
+   ========================================================== */
+const $=id=>document.getElementById(id);
+let nextId=1;
+const wrapItems=vals=>vals.map(v=>({id:nextId++,v}));
+
+const S={
+  name:'aleatório',
+  initial:[],          // [{id,v}] vetor de partida do cenário
+  items:[],            // estado atual da ordenação manual
+  ops:[],
+  comps:0,moves:0,
+  sel:[],
+  known:[],            // [{a:id,b:id,r:'<'|'>'|'='}]
+  blind:false,
+  // comparar
+  cIdx:0,cTimer:null,cLeftSteps:[],cAlgoSteps:[]
+};
+
+function renderCells(el,vals,opt={}){
+  const max=Math.max(1,...vals.map(v=>Math.abs(v)),1);
+  const has=(s,k)=>Array.isArray(s)&&s.indexOf(k)>=0;
+  if(!vals.length){
+    el.innerHTML='<div style="color:var(--muted);align-self:center;padding:38px 0;font-size:.9rem">'+
+      (opt.emptyMsg||'Vetor vazio. Nada para ordenar, e esse é um caso de teste obrigatório do TP1.')+'</div>';
+    return;
+  }
+  el.innerHTML=vals.map((v,k)=>{
+    const cls=['cell'];
+    if(has(opt.sorted,k))cls.push('sorted');
+    if(opt.range&&(k<opt.range[0]||k>opt.range[1]))cls.push('out');
+    if(has(opt.cmp,k))cls.push('cmp');
+    if(has(opt.ok,k))cls.push('ok');
+    if(has(opt.swap,k))cls.push('swap');
+    if(opt.pivotIdx===k)cls.push('pivot');
+    if(opt.hole===k)cls.push('hole');
+    if(has(opt.sel,k))cls.push('sel');
+    if(opt.blind)cls.push('blind');
+    const h=24+Math.round((Math.abs(v)/max)*100);
+    const pick=has(opt.sel,k)?(opt.sel.indexOf(k)===0?'1ª':'2ª'):'';
+    const label=opt.blind?'?':v;
+    const bh=opt.blind?64:h;
+    return '<div class="'+cls.join(' ')+'" data-k="'+k+'"><div class="pick">'+pick+'</div>'+
+      '<div class="bar" style="height:'+bh+'px">'+label+'</div><div class="idx">'+k+'</div></div>';
+  }).join('');
+}
+
+function updateNowbar(){
+  $('nbName').textContent=S.name;
+  const v=S.initial.map(x=>x.v);
+  $('nbVals').textContent='['+v.join(', ')+']  ·  n = '+v.length;
+  const done=isSorted(S.items);
+  const p=$('nbSorted');
+  p.textContent=done?'✅ vetor atual ordenado':'⏳ ainda não ordenado';
+  p.className='pill '+(done?'ok':'no');
+}
+
+/* ---------- cenário ---------- */
+function setScenario(vals,name){
+  S.name=name||'personalizado';
+  S.initial=wrapItems(vals);
+  resetManual();
+  renderEditor();
+  updateNowbar();
+  buildCompare();
+}
+function renderEditor(){
+  const el=$('editor');
+  if(!S.initial.length){el.innerHTML='<span class="small">Vetor vazio. Use “+ Adicionar item” ou escolha um caso pronto acima.</span>';return;}
+  el.innerHTML=S.initial.map((it,k)=>
+    '<div class="item"><input type="number" data-k="'+k+'" value="'+it.v+'">'+
+    '<div class="mini"><button class="tiny" data-mv="'+k+'" data-d="-1" title="mover para a esquerda">◀</button>'+
+    '<button class="tiny" data-rm="'+k+'" title="remover">✕</button>'+
+    '<button class="tiny" data-mv="'+k+'" data-d="1" title="mover para a direita">▶</button></div></div>').join('');
+}
+$('editor').addEventListener('input',e=>{
+  const inp=e.target.closest('input[data-k]');if(!inp)return;
+  const k=+inp.dataset.k,v=Number(inp.value);
+  if(Number.isFinite(v)){S.initial[k].v=v;afterEdit(false);}
+});
+$('editor').addEventListener('click',e=>{
+  const mv=e.target.closest('button[data-mv]');
+  const rm=e.target.closest('button[data-rm]');
+  if(mv){
+    const k=+mv.dataset.mv,d=+mv.dataset.d,t=k+d;
+    if(t<0||t>=S.initial.length)return;
+    const x=S.initial[k];S.initial[k]=S.initial[t];S.initial[t]=x;afterEdit(true);
+  }
+  if(rm){S.initial.splice(+rm.dataset.rm,1);afterEdit(true);}
+});
+function afterEdit(redraw){
+  S.name='personalizado';
+  resetManual();updateNowbar();buildCompare();
+  if(redraw)renderEditor();
+}
+$('addItem').onclick=()=>{S.initial.push({id:nextId++,v:Math.floor(Math.random()*20)+1});afterEdit(true);};
+$('shuffle').onclick=()=>{for(let k=S.initial.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[S.initial[k],S.initial[j]]=[S.initial[j],S.initial[k]];}afterEdit(true);};
+$('invert').onclick=()=>{S.initial.reverse();afterEdit(true);};
+$('sortIt').onclick=()=>{S.initial.sort((a,b)=>a.v-b.v);afterEdit(true);};
+$('clearIt').onclick=()=>{S.initial=[];afterEdit(true);};
+$('gen').onclick=()=>{
+  const p=$('preset').value;
+  const sel=$('preset').selectedOptions[0];
+  setScenario(makeArray(p,Number($('size').value)),sel.textContent.replace(/^\d+ · /,''));
+  $('presetWhy').innerHTML='<div class="note">'+(PRESET_WHY[p]||'')+'</div>';
+};
+$('preset').onchange=()=>{
+  const p=$('preset').value;
+  if(p==='empty')$('size').value=0;else if(p==='one')$('size').value=1;
+  else if(Number($('size').value)<2)$('size').value=10;
+  $('gen').click();
+};
+$('usePaste').onclick=()=>{const v=parseList($('paste').value);setScenario(v,'colado');};
+
+/* ---------- salvar / carregar ---------- */
+function renderSaved(){
+  $('savedCount').textContent=SAVED.length;
+  $('storageWarn').innerHTML=storageOK?'':
+    '<div class="note bad"><b>Este navegador bloqueou o armazenamento local para arquivos abertos do disco.</b> '+
+    'Os cenários criados agora valem só enquanto a aba estiver aberta. Use <b>Exportar todos (JSON)</b> para guardá-los '+
+    'em arquivo e <b>Importar JSON</b> para trazê-los de volta depois.</div>';
+  if(!SAVED.length){$('savedList').innerHTML='<span class="small">Nenhum cenário salvo ainda. Monte um vetor acima e clique em 💾 Salvar cenário.</span>';return;}
+  $('savedList').innerHTML=SAVED.map((s,k)=>
+    '<div class="s"><h4>'+escapeHtml(s.name)+'</h4>'+
+    '<div class="v">['+s.vals.join(', ')+']<br>n = '+s.vals.length+' · '+s.date+'</div>'+
+    '<div class="acts"><button class="tiny primary" data-load="'+k+'">Carregar</button>'+
+    '<button class="tiny" data-dup="'+k+'">Duplicar</button>'+
+    '<button class="tiny danger" data-del="'+k+'">Excluir</button></div></div>').join('');
+}
+const escapeHtml=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+$('savedList').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.load!==undefined){const s=SAVED[+b.dataset.load];setScenario([...s.vals],s.name);}
+  if(b.dataset.dup!==undefined){const s=SAVED[+b.dataset.dup];
+    SAVED.unshift({name:s.name+' (cópia)',vals:[...s.vals],date:new Date().toLocaleDateString('pt-BR')});
+    persist(SAVED);renderSaved();}
+  if(b.dataset.del!==undefined){SAVED.splice(+b.dataset.del,1);persist(SAVED);renderSaved();}
+});
+$('save').onclick=()=>{
+  const nm=($('saveName').value||'').trim()||('cenário '+(SAVED.length+1));
+  SAVED.unshift({name:nm,vals:S.initial.map(x=>x.v),date:new Date().toLocaleDateString('pt-BR')});
+  persist(SAVED);$('saveName').value='';renderSaved();
+};
+function download(name,text,type){
+  const b=new Blob([text],{type:type||'application/json'});
+  const u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(u);a.remove();},200);
+}
+$('exportAll').onclick=()=>download('tp1-cenarios.json',JSON.stringify({v:1,cenarios:SAVED},null,2));
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      const list=Array.isArray(d)?d:(d.cenarios||[]);
+      let added=0;
+      list.forEach(s=>{
+        if(s&&Array.isArray(s.vals)){
+          SAVED.unshift({name:String(s.name||'importado'),vals:s.vals.map(Number).filter(Number.isFinite),
+            date:String(s.date||new Date().toLocaleDateString('pt-BR'))});
+          added++;
+        }
+      });
+      persist(SAVED);renderSaved();
+      alert(added+' cenário(s) importado(s).');
+    }catch(err){alert('Não consegui ler esse arquivo JSON.');}
+  };
+  r.readAsText(f);
+  e.target.value='';
+};
+
+/* ==========================================================
+   6. ORDENAR À MÃO
+   ========================================================== */
+function resetManual(){
+  S.items=S.initial.map(x=>({...x}));
+  S.ops=[];S.comps=0;S.moves=0;S.sel=[];S.known=[];
+  renderManual();
+}
+function renderManual(){
+  const vals=S.items.map(x=>x.v);
+  const done=isSorted(S.items);
+  renderCells($('mRow'),vals,{sel:S.sel,blind:S.blind,sorted:done?rangeArr(0,vals.length-1):[]});
+  $('mComp').textContent=S.comps;
+  $('mMove').textContent=S.moves;
+  $('mTotal').textContent=S.comps+S.moves;
+  $('mStatus').textContent=done?'✅ pronto':'⏳ em obra';
+  $('mStatusBox').className='counter'+(done?' hi':'');
+  $('mLogCount').textContent=S.ops.length;
+  $('mUndo').disabled=!S.ops.length;
+
+  // log
+  const frames=manualFrames(S.initial,S.ops);
+  $('mLog').innerHTML=S.ops.length?S.ops.map((op,k)=>
+    '<li class="'+(op.t==='cmp'?'c':op.t==='swap'?'s':'m')+'"><span class="k">#'+(k+1)+'</span>'+
+    '<span>'+escapeHtml(frames[k+1].msg)+'</span></li>').join(''):
+    '<li style="border:0;color:var(--muted)">Nenhuma operação ainda.</li>';
+  const lg=$('mLog');lg.scrollTop=lg.scrollHeight;
+
+  // relações conhecidas
+  const pos=id=>S.items.findIndex(x=>x.id===id);
+  $('mKnownCount').textContent=S.known.length;
+  $('mKnown').innerHTML=S.known.length?S.known.slice(-14).reverse().map(r=>{
+    const pa=pos(r.a),pb=pos(r.b);
+    const va=S.blind?'?':S.items[pa].v,vb=S.blind?'?':S.items[pb].v;
+    return '<li>posição '+pa+' ('+va+') <b>'+r.r+'</b> posição '+pb+' ('+vb+')</li>';
+  }).join(''):'<li style="border:0;color:var(--muted)">Nada ainda. Compare duas posições.</li>';
+
+  // dica
+  const hint=$('mHint');
+  if(done&&S.ops.length){
+    hint.className='note good';
+    hint.innerHTML='<b>Ordenado!</b> Custo total: '+S.comps+' comparações + '+S.moves+' movimentações = <b>'+
+      (S.comps+S.moves)+'</b>. Vá para a aba <b>3 · Comparar</b> e veja como você se saiu contra os clássicos.';
+  }else if(S.sel.length===0){
+    hint.className='note';
+    hint.innerHTML='Clique em <b>duas posições</b> do vetor e depois escolha uma operação.';
+  }else if(S.sel.length===1){
+    hint.className='note';
+    hint.innerHTML='Posição <b>'+S.sel[0]+'</b> selecionada. Escolha a segunda.';
+  }else{
+    hint.className='note warn';
+    const [i,j]=S.sel;
+    hint.innerHTML='Posições <b>'+i+'</b> e <b>'+j+'</b> selecionadas. '+
+      '🔍 Comparar custa <b>1 comparação</b> · 🔄 Trocar custa <b>2 movimentações</b> · '+
+      '↪️ Mover ('+i+' → '+j+') custa <b>'+(Math.abs(i-j)+2)+' movimentações</b>.';
+  }
+  updateNowbar();
+}
+$('mRow').addEventListener('click',e=>{
+  const c=e.target.closest('.cell');if(!c)return;
+  const k=+c.dataset.k;
+  const at=S.sel.indexOf(k);
+  if(at>=0)S.sel.splice(at,1);
+  else{S.sel.push(k);if(S.sel.length>2)S.sel.shift();}
+  renderManual();
+});
+function doOp(t){
+  if(S.sel.length<2){flashHint('Selecione duas posições primeiro.');return;}
+  const [i,j]=S.sel;
+  const op={t,i,j};
+  const cost=opCost(op);
+  if(t==='cmp'){
+    const a=S.items[i],b=S.items[j];
+    const r=a.v<b.v?'<':(a.v>b.v?'>':'=');
+    const novo=!S.known.some(k=>k.a===a.id&&k.b===b.id);
+    if(novo)S.known.push({a:a.id,b:b.id,r});
+    op.rel=novo;
+  }
+  S.ops.push(op);
+  S.comps+=cost.c;S.moves+=cost.m;
+  S.items=applyOp(S.items,op);
+  S.sel=[];
+  renderManual();
+  buildCompare();
+}
+function flashHint(t){
+  const h=$('mHint');h.className='note bad';h.innerHTML='<b>'+t+'</b>';
+  setTimeout(renderManual,1200);
+}
+$('bCmp').onclick=()=>doOp('cmp');
+$('bSwap').onclick=()=>doOp('swap');
+$('bMove').onclick=()=>doOp('move');
+$('mUndo').onclick=()=>{
+  if(!S.ops.length)return;
+  const op=S.ops.pop();
+  const cost=opCost(op);
+  S.comps-=cost.c;S.moves-=cost.m;
+  if(op.t==='cmp'&&op.rel)S.known.pop();
+  S.items=S.initial.map(x=>({...x}));
+  S.ops.forEach(o=>{S.items=applyOp(S.items,o);});
+  S.sel=[];renderManual();buildCompare();
+};
+$('mReset').onclick=()=>{resetManual();buildCompare();};
+$('mBlind').onchange=e=>{S.blind=e.target.checked;renderManual();};
+$('mExport').onclick=()=>{
+  download('tp1-log-manual.json',JSON.stringify({
+    cenario:S.name,
+    vetor_inicial:S.initial.map(x=>x.v),
+    vetor_final:S.items.map(x=>x.v),
+    ordenado:isSorted(S.items),
+    comparacoes:S.comps,movimentacoes:S.moves,custo_total:S.comps+S.moves,
+    regras:{comparar:'1 comparação',trocar:'2 movimentações',mover:'distância + 2 movimentações'},
+    operacoes:S.ops.map((o,k)=>({n:k+1,op:o.t,i:o.i,j:o.j}))
+  },null,2));
+};
+document.addEventListener('keydown',e=>{
+  if($('p-manual').hidden)return;
+  if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+  const k=e.key.toLowerCase();
+  if(k==='c'){e.preventDefault();doOp('cmp');}
+  if(k==='t'){e.preventDefault();doOp('swap');}
+  if(k==='m'){e.preventDefault();doOp('move');}
+  if(k==='z'){e.preventDefault();$('mUndo').click();}
+  if(e.key==='Escape'){S.sel=[];renderManual();}
+});
+
+/* ==========================================================
+   7. COMPARAR LADO A LADO
+   ========================================================== */
+function leftIsYou(){return $('cLeft').value==='you';}
+/** Converte quadros da ordenação manual para o mesmo formato dos algoritmos. */
+function manualToSteps(frames){
+  return frames.map(f=>({a:f.items.map(x=>x.v),comps:f.comps,moves:f.moves,msg:f.msg,
+    cmp:f.hl.cmp,swap:f.hl.swap,sorted:isSorted(f.items)?rangeArr(0,f.items.length-1):[]}));
+}
+function buildCompare(){
+  stopPlay();
+  const vals=S.initial.map(x=>x.v);
+  const left=$('cLeft').value,right=$('cAlgo').value;
+  S.cLeftSteps=left==='you'?manualToSteps(manualFrames(S.initial,S.ops)):ALGOS[left].trace(vals);
+  S.cAlgoSteps=ALGOS[right].trace(vals);
+  S.cIdx=0;
+  const leftName=left==='you'?'🧑 Você':ALGOS[left].name;
+  $('cYouName').textContent=leftName;
+  $('cAlgoName').textContent=ALGOS[right].name;
+  $('cTitle').textContent=left==='you'?'Você contra o algoritmo':leftName+' contra '+ALGOS[right].name;
+  renderCompare();
+  renderScore();
+}
+function drawSide(pre,G,idx){
+  const gi=Math.min(idx,G.length-1);
+  const g=G[gi]||{a:[],comps:0,moves:0,msg:''};
+  renderCells($(pre+'Row'),g.a,{cmp:g.cmp,swap:g.swap,ok:g.ok,sorted:g.sorted,range:g.range,pivotIdx:g.pivotIdx,hole:g.hole});
+  $(pre+'Cost').textContent=g.comps+' comp · '+g.moves+' mov';
+  $(pre+'Msg').textContent=(gi+1)+'/'+G.length+' · '+(g.msg||'');
+  $(pre+'Prog').style.width=(G.length>1?gi/(G.length-1)*100:100)+'%';
+}
+function renderCompare(){
+  const F=S.cLeftSteps,G=S.cAlgoSteps;
+  drawSide('cYou',F,S.cIdx);
+  drawSide('cAlgo',G,S.cIdx);
+  const max=Math.max(F.length,G.length);
+  $('cPrev').disabled=$('cFirst').disabled=S.cIdx<=0;
+  $('cNext').disabled=$('cLast').disabled=S.cIdx>=max-1;
+  if(!leftIsYou()){$('cWarn').innerHTML='';return;}
+  const done=isSorted(S.items);
+  $('cWarn').innerHTML=S.ops.length===0?
+    '<div class="note warn">Você ainda não fez nenhuma operação. Vá na aba <b>2 · Ordenar à mão</b>: o lado esquerdo só ganha vida quando você começar a ordenar.</div>':
+    (done?'':'<div class="note warn">Sua ordenação ainda não terminou (o vetor não está ordenado). O placar abaixo já conta o que você gastou até agora, mas só é uma comparação justa quando o seu vetor ficar ordenado.</div>');
+}
+function stopPlay(){if(S.cTimer){clearInterval(S.cTimer);S.cTimer=null;}$('cPlay').textContent='▶ Rodar os dois';$('cPlay').classList.add('primary');}
+function play(){
+  if(S.cTimer){stopPlay();return;}
+  const max=Math.max(S.cLeftSteps.length,S.cAlgoSteps.length);
+  if(S.cIdx>=max-1)S.cIdx=0;
+  const sp=Number($('cSpeed').value),delay=Math.round(1000/(sp*sp*0.26+1));
+  $('cPlay').textContent='⏸ Pausar';$('cPlay').classList.remove('primary');
+  S.cTimer=setInterval(()=>{
+    if(S.cIdx>=max-1){stopPlay();renderCompare();return;}
+    S.cIdx++;renderCompare();
+  },delay);
+}
+$('cPlay').onclick=play;
+$('cNext').onclick=()=>{stopPlay();S.cIdx++;renderCompare();};
+$('cPrev').onclick=()=>{stopPlay();S.cIdx=Math.max(0,S.cIdx-1);renderCompare();};
+$('cFirst').onclick=()=>{stopPlay();S.cIdx=0;renderCompare();};
+$('cLast').onclick=()=>{stopPlay();S.cIdx=Math.max(S.cLeftSteps.length,S.cAlgoSteps.length)-1;renderCompare();};
+$('cSpeed').oninput=()=>{if(S.cTimer){stopPlay();play();}};
+$('cAlgo').onchange=buildCompare;
+$('cLeft').onchange=buildCompare;
+
+function renderScore(){
+  const vals=S.initial.map(x=>x.v);
+  const left=$('cLeft').value,right=$('cAlgo').value;
+  const rows=ORDER.map(k=>{
+    const st=ALGOS[k].trace(vals),last=st[st.length-1]||{comps:0,moves:0};
+    return{key:k,name:ALGOS[k].name,comps:last.comps,moves:last.moves,you:false,pick:(k===left||k===right)};
+  });
+  const done=isSorted(S.items);
+  if(leftIsYou())rows.push({name:'🧑 Você'+(done?'':' (incompleto)'),comps:S.comps,moves:S.moves,you:true});
+  rows.sort((a,b)=>(a.comps+a.moves)-(b.comps+b.moves));
+  $('cTable').innerHTML='<tr><th>#</th><th>Quem</th><th class="mono">Comparações</th><th class="mono">Movimentações</th><th class="mono">Custo total</th></tr>'+
+    rows.map((r,k)=>'<tr class="'+(r.you?'you':(r.pick?'pick':''))+'"><td class="mono">'+(k+1)+'</td><td>'+r.name+'</td>'+
+    '<td class="mono">'+r.comps+'</td><td class="mono">'+r.moves+'</td><td class="mono">'+(r.comps+r.moves)+'</td></tr>').join('');
+
+  // leitura crítica
+  let t='';
+  if(!leftIsYou()){
+    const A=rows.find(r=>r.key===left),B=rows.find(r=>r.key===right);
+    const ca=A.comps+A.moves,cb=B.comps+B.moves;
+    const n=vals.length,inv=countInversions(vals);
+    if(left===right){
+      t='<div class="note">Os dois lados são o mesmo algoritmo. Escolha algoritmos diferentes para comparar.</div>';
+    }else{
+      const win=ca===cb?null:(ca<cb?A:B),lose=win===A?B:A;
+      t='<p><b>'+A.name+':</b> '+A.comps+' comparações e '+A.moves+' movimentações (custo '+ca+'). '+
+        '<b>'+B.name+':</b> '+B.comps+' comparações e '+B.moves+' movimentações (custo '+cb+').</p>';
+      t+=win?'<div class="note good"><b>'+win.name+' gastou menos</b> neste vetor, por '+Math.abs(ca-cb)+' de custo total. '+
+        (win.comps<lose.comps&&win.moves<lose.moves?'Ganhou nas duas métricas.':
+         win.comps<=lose.comps?'Ganhou em comparações e perdeu (ou empatou) em movimentações.':
+         'Ganhou em movimentações e perdeu (ou empatou) em comparações.')+'</div>':
+        '<div class="note">Empate no custo total.</div>';
+    }
+    t+='<p class="small" style="margin-bottom:0"><b>Para ler o placar:</b> este vetor tem <b>'+inv+'</b> inversões (pares fora de ordem). '+
+      'Todo método que só troca vizinhos (Bubble, Preen Sort) gasta exatamente 2 × '+inv+' = <b>'+(2*inv)+'</b> movimentações; '+
+      'a diferença entre eles está só nas comparações. Conferir a ordem de '+n+' elementos exige ao menos <b>'+Math.max(0,n-1)+'</b> comparações.</p>';
+  }else if(!S.ops.length){
+    t='<div class="note">Faça sua ordenação na aba 2 para entrar no placar.</div>';
+  }else{
+    const best=rows.find(r=>!r.you);
+    const you=rows.find(r=>r.you);
+    const n=vals.length;
+    const minComps=Math.max(0,n-1);          // conferir a ordem exige ao menos n-1 comparações
+    const worstBound=log2fact(n);            // piso teórico de pior caso: log2(n!)
+    t='<p><b>Sua marca:</b> '+you.comps+' comparações e '+you.moves+' movimentações. '+
+      '<b>Melhor algoritmo neste vetor:</b> '+best.name+' com '+(best.comps+best.moves)+' de custo total.</p>';
+    if(!done){
+      t+='<div class="note warn">Termine de ordenar para a comparação valer.</div>';
+    }else if(you.comps<minComps){
+      t+='<div class="note bad"><b>Você usou os olhos, não as comparações.</b> '+
+        'Para ter certeza de que '+n+' elementos estão em ordem é preciso conferir cada vizinho ao menos uma vez, '+
+        'ou seja, no mínimo <b>'+minComps+' comparações</b>. Você fez '+you.comps+'. '+
+        'Um algoritmo é cego e não pode fazer isso. Ligue o <b>modo vendado</b> na aba 2 e refaça: '+
+        'aí a sua contagem vira comparável de verdade.</div>';
+    }else if(you.comps+you.moves<best.comps+best.moves){
+      t+='<div class="note good"><b>Você gastou menos que todos os algoritmos.</b> Isso é normal com n pequeno e vale ouro: '+
+        'olhe o seu log e pergunte "que regra eu segui?". Se essa regra funcionar também com n grande e você conseguir '+
+        'descrevê-la sem olhar o vetor, você tem o começo de um algoritmo autoral. Exporte o log.</div>';
+    }else{
+      t+='<div class="note"><b>O algoritmo gastou menos que você.</b> Vale investigar onde você desperdiçou: '+
+        'comparações repetidas (você já sabia a resposta) ou movimentações longas que podiam ser uma só. '+
+        'O painel "O que você já sabe" mostra a informação que você comprou e talvez não tenha usado.</div>';
+    }
+    t+='<p class="small" style="margin-bottom:0"><b>Dois pisos teóricos para guardar:</b> conferir que '+n+
+      ' elementos estão ordenados exige ao menos <b>'+minComps+'</b> comparações; e nenhum método baseado em '+
+      'comparações consegue garantir a ordenação de '+n+' elementos, <b>no pior caso</b>, com menos de '+
+      '⌈log₂('+n+'!)⌉ = <b>'+worstBound+'</b> comparações. Esse segundo número é o limite inferior que o seu '+
+      'algoritmo autoral também terá de respeitar. Lembre ainda que, com n pequeno, Merge e Quick carregam custos '+
+      'fixos (recursão e as 3 comparações da mediana de três) que só compensam quando n cresce.</p>';
+  }
+  $('cInsight').innerHTML=t;
+}
+function countInversions(v){let c=0;for(let i=0;i<v.length;i++)for(let j=i+1;j<v.length;j++)if(v[i]>v[j])c++;return c;}
+function log2fact(n){let s=0;for(let k=2;k<=n;k++)s+=Math.log2(k);return Math.ceil(s);}
+
+/* ==========================================================
+   7b. EXPERIMENTOS EM LARGA ESCALA
+   ========================================================== */
+const X={cfg:null,rows:[],summary:[],running:false};
+
+/** Gerador pseudoaleatório com semente (mulberry32), para experimentos reproduzíveis. */
+function seededRandom(seedStr){
+  let h=1779033703^seedStr.length;
+  for(let k=0;k<seedStr.length;k++){h=Math.imul(h^seedStr.charCodeAt(k),3432918353);h=(h<<13)|(h>>>19);}
+  let a=h>>>0;
+  return function(){a|=0;a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};
+}
+/** Executa fn com Math.random trocado pelo gerador com semente, e restaura depois. */
+function withSeed(seed,fn){
+  const orig=Math.random;Math.random=seededRandom(seed);
+  try{return fn();}finally{Math.random=orig;}
+}
+function stats(xs){
+  const n=xs.length;if(!n)return{mean:0,med:0,min:0,max:0,sd:0};
+  const sorted=[...xs].sort((a,b)=>a-b),mean=xs.reduce((a,b)=>a+b,0)/n;
+  const med=n%2?sorted[(n-1)/2]:(sorted[n/2-1]+sorted[n/2])/2;
+  const sd=Math.sqrt(xs.reduce((a,b)=>a+(b-mean)**2,0)/n);
+  return{mean,med,min:sorted[0],max:sorted[n-1],sd};
+}
+const fmt=x=>Number.isInteger(x)?String(x):x.toFixed(1);
+
+function runOne(vals){
+  const res={};
+  ORDER.forEach(k=>{const st=ALGOS[k].trace(vals),l=st[st.length-1]||{comps:0,moves:0};res[k]={comps:l.comps,moves:l.moves,total:l.comps+l.moves};});
+  return res;
+}
+function readCfg(){
+  const N=Math.max(1,Math.min(2000,Number($('xN').value)|0));
+  let lo=Math.max(0,Math.min(60,Number($('xMin').value)|0)),hi=Math.max(0,Math.min(60,Number($('xMax').value)|0));
+  if(lo>hi)[lo,hi]=[hi,lo];
+  const seed=$('xSeed').value.trim()||String(Date.now());
+  return{N,preset:$('xPreset').value,nMin:lo,nMax:hi,seed,data:new Date().toISOString()};
+}
+async function runExperiment(){
+  if(X.running)return;
+  X.running=true;$('xRun').disabled=true;
+  const cfg=readCfg();$('xSeed').value=cfg.seed;
+  const rows=[];
+  const rnd=seededRandom(cfg.seed);
+  for(let id=1;id<=cfg.N;id++){
+    const n=cfg.nMin+Math.floor(rnd()*(cfg.nMax-cfg.nMin+1));
+    const vals=withSeed(cfg.seed+':'+id,()=>makeArray(cfg.preset,n));
+    const res=runOne(vals);
+    const best=Math.min(...ORDER.map(k=>res[k].total));
+    rows.push({id,n:vals.length,inv:countInversions(vals),vals,res,winners:ORDER.filter(k=>res[k].total===best)});
+    if(id%20===0){$('xStatus').innerHTML='<div class="note">Rodando… '+id+'/'+cfg.N+' cenários.</div>';await new Promise(r=>setTimeout(r));}
+  }
+  X.cfg=cfg;X.rows=rows;X.summary=summarize(rows);
+  X.running=false;$('xRun').disabled=false;
+  $('xStatus').innerHTML='<div class="note good">Pronto: '+cfg.N+' cenários, distribuição <b>'+$('xPreset').selectedOptions[0].text+
+    '</b>, n entre '+cfg.nMin+' e '+cfg.nMax+', semente <span class="mono">'+cfg.seed+'</span>.</div>';
+  renderExperiment();
+}
+function summarize(rows){
+  return ORDER.map(k=>{
+    const comps=rows.map(r=>r.res[k].comps),moves=rows.map(r=>r.res[k].moves),total=rows.map(r=>r.res[k].total);
+    const wins=rows.filter(r=>r.winners.indexOf(k)>=0).length;
+    const rank=rows.map(r=>1+ORDER.filter(o=>r.res[o].total<r.res[k].total).length);
+    return{key:k,name:ALGOS[k].name,comps:stats(comps),moves:stats(moves),total:stats(total),wins,rank:stats(rank).mean};
+  }).sort((a,b)=>a.total.mean-b.total.mean);
+}
+function renderExperiment(){
+  const R=X.rows,Sm=X.summary;if(!R.length)return;
+  $('xResultsCard').hidden=false;$('xPerCard').hidden=false;
+  $('xMeta').textContent=R.length+' cenários';
+  $('xTable').innerHTML='<tr><th>#</th><th>Algoritmo</th><th class="mono">Comp. média</th><th class="mono">Mov. média</th>'+
+    '<th class="mono">Custo médio</th><th class="mono">Mediana</th><th class="mono">Mín</th><th class="mono">Máx</th><th class="mono">Desvio</th>'+
+    '<th class="mono">Vitórias</th><th class="mono">Posição média</th></tr>'+
+    Sm.map((r,k)=>'<tr class="'+(r.key==='preen'?'pick':'')+'"><td class="mono">'+(k+1)+'</td><td>'+r.name+'</td>'+
+      '<td class="mono">'+fmt(r.comps.mean)+'</td><td class="mono">'+fmt(r.moves.mean)+'</td><td class="mono"><b>'+fmt(r.total.mean)+'</b></td>'+
+      '<td class="mono">'+fmt(r.total.med)+'</td><td class="mono">'+r.total.min+'</td><td class="mono">'+r.total.max+'</td><td class="mono">'+fmt(r.total.sd)+'</td>'+
+      '<td class="mono">'+r.wins+' ('+Math.round(100*r.wins/R.length)+'%)</td><td class="mono">'+fmt(r.rank)+'</td></tr>').join('');
+
+  const best=Sm[0],mostWins=[...Sm].sort((a,b)=>b.wins-a.wins)[0];
+  const preen=Sm.find(r=>r.key==='preen'),bubble=Sm.find(r=>r.key==='bubble');
+  const invMean=stats(R.map(r=>r.inv)).mean;
+  let t='<p><b>Menor custo médio:</b> '+best.name+' ('+fmt(best.total.mean)+'). <b>Mais vitórias:</b> '+mostWins.name+
+    ' ('+mostWins.wins+' de '+R.length+').</p>';
+  if(best.key!==mostWins.key)t+='<div class="note warn">Média e vitórias apontam algoritmos diferentes: um deles é bom em quase todos os casos mas perde feio em alguns. Olhe a coluna "Máx" e a tabela por cenário.</div>';
+  t+='<p class="small" style="margin-bottom:0">Média de <b>'+fmt(invMean)+'</b> inversões por vetor. '+
+    'Preen Sort e Bubble gastam as mesmas movimentações (2 × inversões); a diferença média de comparações entre eles foi de <b>'+
+    fmt(Math.abs(bubble.comps.mean-preen.comps.mean))+'</b> a favor de '+(bubble.comps.mean>=preen.comps.mean?'Preen Sort':'Bubble Sort')+'.</p>';
+  $('xInsight').innerHTML=t;
+
+  const LIM=300,shown=R.slice(0,LIM);
+  $('xPerCount').textContent=R.length+(R.length>LIM?' (mostrando '+LIM+')':'');
+  $('xPer').innerHTML='<tr><th>#</th><th class="mono">n</th><th class="mono">Inversões</th><th>Vencedor</th>'+
+    ORDER.map(k=>'<th class="mono" title="'+ALGOS[k].name+'">'+ALGOS[k].name.split(' ')[0]+'</th>').join('')+'</tr>'+
+    shown.map(r=>'<tr data-id="'+r.id+'" style="cursor:pointer"><td class="mono">'+r.id+'</td><td class="mono">'+r.n+'</td><td class="mono">'+r.inv+'</td>'+
+      '<td>'+r.winners.map(k=>ALGOS[k].name).join(', ')+'</td>'+
+      ORDER.map(k=>'<td class="mono"'+(r.winners.indexOf(k)>=0?' style="background:var(--mint-l);font-weight:600"':'')+'>'+r.res[k].total+'</td>').join('')+'</tr>').join('');
+}
+$('xPer').addEventListener('click',e=>{
+  const tr=e.target.closest('tr[data-id]');if(!tr)return;
+  const r=X.rows.find(x=>x.id===Number(tr.dataset.id));if(!r)return;
+  setScenario(r.vals,'experimento #'+r.id);selectTab('comparar');
+});
+$('xRun').onclick=runExperiment;
+
+/* Exportações. Os logs são regenerados a partir dos vetores (os algoritmos são determinísticos), então nada fica em memória. */
+function stepToOp(prev,st){
+  const o={dComp:st.comps-(prev?prev.comps:0),dMov:st.moves-(prev?prev.moves:0),msg:st.msg||''};
+  if(st.cmp)o.cmp=st.cmp;if(st.swap)o.swap=st.swap;if(st.ok)o.ok=st.ok;
+  if(st.pivotIdx!=null)o.pivot=st.pivotIdx;if(st.range)o.range=st.range;
+  if($('xIncludeArrays').checked)o.a=st.a;
+  return o;
+}
+function scenarioLog(r){
+  const logs={};
+  ORDER.forEach(k=>{
+    const st=ALGOS[k].trace(r.vals);
+    logs[k]={nome:ALGOS[k].name,comparacoes:r.res[k].comps,movimentacoes:r.res[k].moves,custo_total:r.res[k].total,
+      vetor_final:st.length?st[st.length-1].a:r.vals,passos:st.map((s,i)=>stepToOp(st[i-1],s))};
+  });
+  return{id:r.id,n:r.n,inversoes:r.inv,vetor_inicial:r.vals,vencedores:r.winners,algoritmos:logs};
+}
+function expHeader(){return{v:1,tipo:'tp1-experimento',config:X.cfg,algoritmos:ORDER.map(k=>({key:k,nome:ALGOS[k].name})),
+  regras:{comparar:'1 comparação',trocar:'2 movimentações',mover:'distância + 2 movimentações'}};}
+function stamp(){return X.cfg.preset+'-N'+X.cfg.N+'-n'+X.cfg.nMin+'-'+X.cfg.nMax+'-seed'+X.cfg.seed.replace(/[^\w-]/g,'_');}
+$('xExportSummary').onclick=()=>{
+  if(!X.rows.length)return;
+  const out=Object.assign(expHeader(),{resumo:X.summary,cenarios:X.rows.map(r=>({id:r.id,n:r.n,inversoes:r.inv,vetor_inicial:r.vals,vencedores:r.winners,resultados:r.res}))});
+  download('tp1-exp-resumo-'+stamp()+'.json',JSON.stringify(out,null,2));
+};
+$('xExportCSV').onclick=()=>{
+  if(!X.rows.length)return;
+  const head=['id','n','inversoes','vencedores'].concat(ORDER.flatMap(k=>[k+'_comp',k+'_mov',k+'_total']));
+  const lines=X.rows.map(r=>[r.id,r.n,r.inv,'"'+r.winners.join('|')+'"'].concat(ORDER.flatMap(k=>[r.res[k].comps,r.res[k].moves,r.res[k].total])).join(','));
+  download('tp1-exp-cenarios-'+stamp()+'.csv',[head.join(',')].concat(lines).join('\n'),'text/csv');
+};
+$('xExportLogs').onclick=async()=>{
+  if(!X.rows.length)return;
+  const estSteps=X.rows.reduce((a,r)=>a+ORDER.reduce((b,k)=>b+r.res[k].comps+r.res[k].moves/2,0),0);
+  const estMB=estSteps*($('xIncludeArrays').checked?0.4:0.09)/1000;
+  if(estMB>200){$('xLogWarn').innerHTML='<div class="note bad">Estimativa de '+Math.round(estMB)+' MB de JSON. Reduza N ou n, ou desmarque "incluir o vetor". Limite: 200 MB.</div>';return;}
+  $('xLogWarn').innerHTML='<div class="note">Gerando logs (≈'+Math.max(1,Math.round(estMB))+' MB)…</div>';
+  const cen=[];
+  for(let i=0;i<X.rows.length;i++){cen.push(scenarioLog(X.rows[i]));if(i%10===9)await new Promise(r=>setTimeout(r));}
+  download('tp1-exp-logs-'+stamp()+'.json',JSON.stringify(Object.assign(expHeader(),{cenarios:cen})));
+  $('xLogWarn').innerHTML='<div class="note good">Logs exportados: '+cen.length+' cenários × '+ORDER.length+' algoritmos.</div>';
+};
+
+/* ==========================================================
+   8. NAVEGAÇÃO
+   ========================================================== */
+const TABS=[
+  {id:'regras',label:'📏 Regras'},
+  {id:'cenario',label:'1 · Cenário'},
+  {id:'manual',label:'2 · Ordenar à mão'},
+  {id:'comparar',label:'3 · Comparar'},
+  {id:'experimentos',label:'4 · Experimentos'}
+];
+$('tabs').innerHTML=TABS.map(t=>'<button role="tab" data-t="'+t.id+'" aria-selected="false">'+t.label+'</button>').join('');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)selectTab(b.dataset.t);});
+function selectTab(id){
+  stopPlay();
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===id)));
+  TABS.forEach(t=>{$('p-'+t.id).hidden=(t.id!==id);});
+  if(id==='comparar')buildCompare();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ==========================================================
+   9. INÍCIO
+   ========================================================== */
+setScenario(makeArray('random',10),'aleatório');
+$('presetWhy').innerHTML='<div class="note">'+PRESET_WHY.random+'</div>';
+renderSaved();
+selectTab('regras');
+</script>
+</body>
+</html>

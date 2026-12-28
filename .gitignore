@@ -1,0 +1,23 @@
+# Build C++
+build/
+*.o
+*.out
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Gráficos gerados pelos benchmarks. Só ficam versionados os de results/
+# (cópia do benchmark em Python e gráficos exportados dos slides).
+*.png
+!results/*.png
+
+# Ambiente virtual do uv
+.venv/
+
+# Node
+node_modules/
+
+# Logs passo a passo dos experimentos (~51 MB).
+# Regeneráveis com: cd experimentos && node rodar-experimentos.js
+experimentos/logs-amostra-*.json

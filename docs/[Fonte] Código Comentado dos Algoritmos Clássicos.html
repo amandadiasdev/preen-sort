@@ -1,0 +1,551 @@
+<meta charset="utf-8"><title>TP1 Ordenacao</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Fira+Mono:wght@400;700&display=swap">
+<style>
+:root{
+  --ink:#141414; --ink2:#3d3d3d; --ink3:#6b6b6b;
+  --line:#d5d5d5; --line2:#eaeaea;
+  --gray:#f4f4f4; --gray2:#e9e9e9;
+  --yel:#fdf7dc; --yel2:#f7edbf; --yelline:#e3d391;
+}
+@page{ size:A4; margin:11mm 12mm 9mm 12mm; }
+html,body{margin:0;padding:0;}
+body{
+  font-family:"Fira Sans","DejaVu Sans",sans-serif;
+  color:var(--ink); background:#fff;
+  font-size:11pt; line-height:1.25;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+.page{ break-after:page; page-break-after:always; }
+.page:last-child{ break-after:auto; page-break-after:auto; }
+
+/* ---------- cabecalho ---------- */
+.head{ border-top:2.2pt solid var(--ink); padding-top:4pt; margin-bottom:6pt; }
+.head .row{ display:flex; align-items:baseline; gap:7pt; }
+.num{
+  font-size:11pt; font-weight:700; color:#fff; background:var(--ink);
+  padding:0.5pt 5pt; border-radius:2pt;
+}
+h1{ font-size:14pt; font-weight:700; margin:0; letter-spacing:-0.15pt; }
+.file{ margin-left:auto; font-family:"Fira Mono",monospace; font-size:7.2pt; color:var(--ink3); }
+.idea{ font-size:11pt; margin:4pt 0 5pt 0; }
+.idea b{ background:var(--yel2); padding:0 2pt; }
+
+.chips{ display:flex; gap:4pt; margin:0 0 7pt 0; flex-wrap:wrap; }
+.chip{
+  font-size:7.4pt; border:0.6pt solid var(--line); background:var(--gray);
+  padding:1.2pt 5pt; border-radius:8pt; color:var(--ink2);
+}
+.chip b{ color:var(--ink); }
+.chip.y{ background:var(--yel); border-color:var(--yelline); }
+
+h2{
+  font-size:12pt; font-weight:700; margin:8pt 0 3.5pt 0;
+  padding-bottom:1.5pt; border-bottom:0.7pt solid var(--line);
+}
+h2 span{ font-size:8pt; font-weight:400; color:var(--ink3); }
+
+/* ---------- codigo ---------- */
+table.code{ width:100%; border-collapse:collapse; font-family:"Fira Mono","DejaVu Sans Mono",monospace; }
+table.code td{ vertical-align:top; padding:0; }
+table.code tr:nth-child(even) td{ background:#fbfbfb; }
+td.ln{
+  width:15pt; text-align:right; padding-right:5pt;
+  color:#a5a5a5; font-size:6.4pt; border-right:0.6pt solid var(--line2);
+  user-select:none;
+}
+td.src{ padding-left:5pt; white-space:pre; font-size:7.6pt; line-height:1.42; }
+td.cm{
+  padding-left:7pt; width:41%; font-family:"Fira Sans",sans-serif;
+  font-size:6.9pt; line-height:1.42; color:var(--ink3);
+  border-left:0.6pt dotted var(--line);
+}
+td.cm.hl{ background:var(--yel); color:var(--ink2); }
+.k{ font-weight:700; }
+.s{ color:#4a4a4a; }
+.n{ color:#4a4a4a; }
+.co{ color:#8e8e8e; font-style:italic; }
+
+/* ---------- linha por linha ---------- */
+ul.lbl{ margin:0; padding:0; list-style:none; column-count:2; column-gap:11pt; column-rule:0.6pt solid var(--line2); }
+ul.lbl.c3{ column-count:3; }
+ul.lbl li{ font-size:8.6pt; line-height:1.3; margin:0 0 3.4pt 0; break-inside:avoid; }
+ul.lbl li > b:first-child{
+  font-family:"Fira Mono",monospace; font-size:7.4pt; font-weight:700;
+  background:var(--gray2); padding:0.3pt 3pt; border-radius:2pt; margin-right:2pt;
+}
+
+/* ---------- caixa desenho mental ---------- */
+.box{
+  background:var(--yel); border:0.7pt solid var(--yelline);
+  border-left:2.4pt solid var(--yelline);
+  padding:5pt 7pt; margin-top:8pt; break-inside:avoid;
+}
+.box .t{ font-size:9pt; font-weight:700; margin-bottom:2.5pt; }
+.box p{ margin:0 0 2.5pt 0; font-size:8.6pt; line-height:1.3; }
+.box pre{
+  margin:2pt 0 0 0; font-family:"Fira Mono",monospace; font-size:7.2pt;
+  line-height:1.34; color:var(--ink); white-space:pre;
+}
+.warn{ background:var(--gray); border-color:var(--line); border-left-color:#9a9a9a; }
+
+.foot{ margin-top:7pt; border-top:0.6pt solid var(--line); padding-top:2.5pt;
+  font-size:6.8pt; color:var(--ink3); display:flex; }
+.foot span:last-child{ margin-left:auto; }
+
+/* ---------- capa compacta ---------- */
+.cover{ text-align:left; }
+/* pagina densa (Quick Sort) */
+.page.dense td.src{ font-size:6.9pt; line-height:1.36; }
+.page.dense td.cm{ font-size:6.2pt; line-height:1.36; width:38%; }
+.page.dense td.ln{ font-size:5.9pt; }
+.page.dense .idea{ font-size:10.5pt; }
+.page.dense ul.lbl li{ font-size:7.6pt; line-height:1.26; margin-bottom:2.8pt; }
+.page.dense .box pre{ font-size:6.6pt; }
+.page.dense .box p{ font-size:8pt; }
+.page.dense h2{ margin:6pt 0 3pt 0; }
+tt{ font-family:"Fira Mono",monospace; font-size:0.93em; }
+/* caixa de numeros medidos */
+table.nums{ width:100%; border-collapse:collapse; margin-top:1.5pt; }
+table.nums th{ font-size:7.2pt; font-weight:700; text-align:left; color:var(--ink2);
+  border-bottom:0.6pt solid var(--line); padding:1pt 9pt 1.5pt 0; }
+table.nums td{ font-size:8pt; padding:1.4pt 9pt 1.4pt 0; border-bottom:0.5pt solid var(--line2); }
+table.nums td.v{ font-family:"Fira Mono",monospace; font-size:7.4pt; text-align:right; white-space:nowrap; }
+table.nums td.note{ color:var(--ink3); font-size:7.4pt; }
+table.nums tr:last-child td{ border-bottom:none; }
+.srcnote{ font-size:6.6pt; color:var(--ink3); margin:2.5pt 0 0 0; }
+.oneline{ font-size:7.4pt; margin:5pt 0 0 0; padding:3pt 6pt;
+  background:var(--gray); border:0.6pt solid var(--line); border-left:2.4pt solid #9a9a9a; }
+.oneline b{ color:var(--ink); }
+.oneline tt{ white-space:nowrap; }
+/* aperto final das paginas densas (Merge e Quick) */
+.page.dense td.src{ line-height:1.25; }
+.page.dense td.cm{ line-height:1.25; }
+.page.dense ul.lbl li{ margin-bottom:2.2pt; }
+.page.dense h2{ margin:5pt 0 2.5pt 0; }
+.page.dense .idea{ margin:3pt 0 4pt 0; }
+.page.dense .chips{ margin-bottom:5pt; }
+.page.dense .box{ margin-top:6pt; padding:4pt 6pt; }
+.page.dense .box pre{ line-height:1.28; }
+.page.dense .oneline{ margin-top:4pt; }
+</style>
+<!-- ============ PAGINA 1: BUBBLE SORT ============ -->
+<section class="page">
+  <div class="head">
+    <div class="row">
+      <span class="num">1</span>
+      <h1>Bubble Sort</h1>
+      <span class="file">classical.py, linhas 9 a 31</span>
+    </div>
+  </div>
+
+  <p class="idea"><b>Ideia em uma frase:</b> olhe dois vizinhos por vez e troque quando estiverem fora de ordem. A cada passada completa, o maior elemento que sobrou "sobe" at&eacute; o fim da lista, igual a uma bolha de ar subindo na &aacute;gua.</p>
+
+  <div class="chips">
+    <span class="chip y"><b>Melhor:</b> O(n)</span>
+    <span class="chip"><b>M&eacute;dio:</b> O(n&sup2;)</span>
+    <span class="chip"><b>Pior:</b> O(n&sup2;)</span>
+    <span class="chip"><b>Est&aacute;vel:</b> sim</span>
+    <span class="chip"><b>Mem&oacute;ria extra:</b> O(1)</span>
+    <span class="chip"><b>Move por:</b> troca de vizinhos</span>
+  </div>
+
+  <h2>C&oacute;digo comentado <span>(coment&aacute;rios pequenos &agrave; direita de cada linha)</span></h2>
+  <table class="code">
+    <tr><td class="ln">1</td><td class="src"><b>def</b> bubble_sort(arr):</td><td class="cm">Recebe a lista e devolve tr&ecirc;s coisas: lista ordenada, n&uacute;mero de compara&ccedil;&otilde;es e n&uacute;mero de movimenta&ccedil;&otilde;es.</td></tr>
+    <tr><td class="ln">2</td><td class="src">    a = <b>list</b>(arr)</td><td class="cm">Faz uma c&oacute;pia. A lista que a professora passou nunca &eacute; estragada.</td></tr>
+    <tr><td class="ln">3</td><td class="src">    n = <b>len</b>(a)</td><td class="cm">Quantos elementos existem.</td></tr>
+    <tr><td class="ln">4</td><td class="src">    comps = 0</td><td class="cm">Placar de compara&ccedil;&otilde;es (come&ccedil;a zerado).</td></tr>
+    <tr><td class="ln">5</td><td class="src">    moves = 0</td><td class="cm">Placar de movimenta&ccedil;&otilde;es.</td></tr>
+    <tr><td class="ln">6</td><td class="src"> </td><td class="cm"></td></tr>
+    <tr><td class="ln">7</td><td class="src">    <b>for</b> i <b>in</b> <b>range</b>(n):</td><td class="cm">Cada volta deste la&ccedil;o &eacute; uma "passada" pela lista.</td></tr>
+    <tr><td class="ln">8</td><td class="src">        swapped = <b>False</b></td><td class="cm">Marcador: ainda ningu&eacute;m trocou de lugar nesta passada.</td></tr>
+    <tr><td class="ln">9</td><td class="src">        <b>for</b> j <b>in</b> <b>range</b>(0, n - i - 1):</td><td class="cm hl">O trecho <tt>n - i - 1</tt> encurta o la&ccedil;o: o final da lista j&aacute; est&aacute; pronto, n&atilde;o precisa ser visitado outra vez.</td></tr>
+    <tr><td class="ln">10</td><td class="src">            comps += 1</td><td class="cm">Vai comparar agora, ent&atilde;o soma 1 no placar.</td></tr>
+    <tr><td class="ln">11</td><td class="src">            <b>if</b> a[j] &gt; a[j + 1]:</td><td class="cm">O da esquerda &eacute; maior que o da direita? Isso &eacute; estar fora de ordem.</td></tr>
+    <tr><td class="ln">12</td><td class="src">                a[j], a[j + 1] = a[j + 1], a[j]</td><td class="cm">Os dois trocam de lugar de uma vez (Python resolve o lado direito primeiro).</td></tr>
+    <tr><td class="ln">13</td><td class="src">                moves += 2</td><td class="cm">Duas posi&ccedil;&otilde;es mudaram de conte&uacute;do, por isso soma 2 e n&atilde;o 1.</td></tr>
+    <tr><td class="ln">14</td><td class="src">                swapped = <b>True</b></td><td class="cm">Houve troca, ent&atilde;o pode faltar arrumar mais coisa.</td></tr>
+    <tr><td class="ln">15</td><td class="src">        <b>if</b> <b>not</b> swapped:</td><td class="cm hl">Passada inteira sem nenhuma troca significa que a lista j&aacute; est&aacute; ordenada.</td></tr>
+    <tr><td class="ln">16</td><td class="src">            <b>break</b></td><td class="cm hl">Para tudo. &Eacute; s&oacute; por causa destas duas linhas que o melhor caso vira O(n).</td></tr>
+    <tr><td class="ln">17</td><td class="src"> </td><td class="cm"></td></tr>
+    <tr><td class="ln">18</td><td class="src">    <b>return</b> a, comps, moves</td><td class="cm">Entrega a lista pronta junto com as duas m&eacute;tricas do benchmark.</td></tr>
+  </table>
+
+  <h2>Linha por linha, o que est&aacute; acontecendo</h2>
+  <ul class="lbl">
+    <li><b>L2 a L5</b> Prepara&ccedil;&atilde;o: c&oacute;pia da lista, tamanho e os dois contadores em zero.</li>
+    <li><b>L7</b> La&ccedil;o de fora. Depois da passada n&uacute;mero <tt>i</tt>, os <tt>i</tt> maiores elementos j&aacute; est&atilde;o parados no fim.</li>
+    <li><b>L9</b> La&ccedil;o de dentro. Visita os pares de vizinhos <tt>(0,1), (1,2), (2,3)...</tt> apenas na parte que ainda est&aacute; bagun&ccedil;ada.</li>
+    <li><b>L10 e L11</b> Uma pergunta por par: "voc&ecirc;s dois est&atilde;o na ordem errada?". Cada pergunta custa 1 compara&ccedil;&atilde;o.</li>
+    <li><b>L12 e L13</b> Se estiverem errados, trocam. A troca mexe em 2 c&eacute;lulas, por isso <tt>moves += 2</tt>.</li>
+    <li><b>L8, L14, L15 e L16</b> A "parada antecipada". Se a lista j&aacute; chegou ordenada, a primeira passada n&atilde;o troca nada, <tt>swapped</tt> fica <tt>False</tt> e o algoritmo sai na hora.</li>
+    <li><b>L18</b> Devolve a tripla que todos os algoritmos do trabalho devolvem, para o benchmark poder comparar.</li>
+  </ul>
+
+  <div class="box">
+    <div class="t">Desenho mental</div>
+    <pre>[5 3 8 1]   compara 5 e 3  ->  fora de ordem, troca
+[3 5 8 1]   compara 5 e 8  ->  ok, nao troca
+[3 5 8 1]   compara 8 e 1  ->  fora de ordem, troca
+[3 5 1 8]   fim da passada: o 8 (o maior) chegou ao fim
+             |______ ainda bagunçado ______|  [8] pronto</pre>
+  </div>
+
+
+  <div class="box warn">
+    <div class="t">Contagem real, medida com n = 1000</div>
+    <table class="nums">
+      <tr><th>Entrada</th><th style="text-align:right">Compara&ccedil;&otilde;es</th><th style="text-align:right">Movimenta&ccedil;&otilde;es</th><th>O que isso mostra</th></tr>
+      <tr><td>aleat&oacute;ria</td><td class="v">499&thinsp;290</td><td class="v">474&thinsp;986</td><td class="note">o caso t&iacute;pico, perto de n&sup2;/2</td></tr>
+      <tr><td>j&aacute; ordenada</td><td class="v">999</td><td class="v">0</td><td class="note">a parada antecipada (L15 e L16) em a&ccedil;&atilde;o</td></tr>
+      <tr><td>invertida</td><td class="v">499&thinsp;500</td><td class="v">999&thinsp;000</td><td class="note">o pior caso: quase toda compara&ccedil;&atilde;o vira troca</td></tr>
+    </table>
+    <p class="srcnote">Valores obtidos rodando <tt>bubble_sort</tt> de <tt>classical.py</tt> com <tt>random.seed(42)</tt>, n = 1000.</p>
+  </div>
+
+  <div class="foot"><span>An&aacute;lise e Projeto de Algoritmos &middot; TP1 &middot; M&eacute;todos de Ordena&ccedil;&atilde;o</span><span>1 de 5</span></div>
+</section>
+<!-- ============ PAGINA 2: SELECTION SORT ============ -->
+<section class="page">
+  <div class="head">
+    <div class="row">
+      <span class="num">2</span>
+      <h1>Selection Sort</h1>
+      <span class="file">classical.py, linhas 34 a 55</span>
+    </div>
+  </div>
+
+  <p class="idea"><b>Ideia em uma frase:</b> procure o menor de toda a parte bagun&ccedil;ada, coloque ele na primeira casa vazia e repita. Voc&ecirc; olha muito, mas troca pouco: no m&aacute;ximo uma troca por passada.</p>
+
+  <div class="chips">
+    <span class="chip"><b>Melhor:</b> O(n&sup2;)</span>
+    <span class="chip"><b>M&eacute;dio:</b> O(n&sup2;)</span>
+    <span class="chip"><b>Pior:</b> O(n&sup2;)</span>
+    <span class="chip"><b>Est&aacute;vel:</b> n&atilde;o</span>
+    <span class="chip"><b>Mem&oacute;ria extra:</b> O(1)</span>
+    <span class="chip y"><b>Trocas:</b> no m&aacute;ximo n - 1</span>
+  </div>
+
+  <h2>C&oacute;digo comentado <span>(coment&aacute;rios pequenos &agrave; direita de cada linha)</span></h2>
+  <table class="code">
+    <tr><td class="ln">1</td><td class="src"><b>def</b> selection_sort(arr):</td><td class="cm">Mesma assinatura dos outros: devolve (ordenada, compara&ccedil;&otilde;es, movimenta&ccedil;&otilde;es).</td></tr>
+    <tr><td class="ln">2</td><td class="src">    a = <b>list</b>(arr)</td><td class="cm">C&oacute;pia de trabalho.</td></tr>
+    <tr><td class="ln">3</td><td class="src">    n = <b>len</b>(a)</td><td class="cm">Tamanho da lista.</td></tr>
+    <tr><td class="ln">4</td><td class="src">    comps = 0</td><td class="cm">Placar de compara&ccedil;&otilde;es.</td></tr>
+    <tr><td class="ln">5</td><td class="src">    moves = 0</td><td class="cm">Placar de movimenta&ccedil;&otilde;es.</td></tr>
+    <tr><td class="ln">6</td><td class="src"> </td><td class="cm"></td></tr>
+    <tr><td class="ln">7</td><td class="src">    <b>for</b> i <b>in</b> <b>range</b>(n):</td><td class="cm"><tt>i</tt> &eacute; a primeira casa que ainda n&atilde;o tem dono definitivo.</td></tr>
+    <tr><td class="ln">8</td><td class="src">        min_idx = i</td><td class="cm hl">"Suspeito de ser o menor". Come&ccedil;a apostando na pr&oacute;pria casa <tt>i</tt>.</td></tr>
+    <tr><td class="ln">9</td><td class="src">        <b>for</b> j <b>in</b> <b>range</b>(i + 1, n):</td><td class="cm">Varre <b>toda</b> a parte que sobrou, do <tt>i+1</tt> at&eacute; o fim.</td></tr>
+    <tr><td class="ln">10</td><td class="src">            comps += 1</td><td class="cm">Uma compara&ccedil;&atilde;o por elemento visitado, sempre.</td></tr>
+    <tr><td class="ln">11</td><td class="src">            <b>if</b> a[j] &lt; a[min_idx]:</td><td class="cm">Achei alguém menor que o meu suspeito atual?</td></tr>
+    <tr><td class="ln">12</td><td class="src">                min_idx = j</td><td class="cm hl">Troca s&oacute; o <b>&iacute;ndice</b>, n&atilde;o os valores. Isso &eacute; barato: n&atilde;o conta movimenta&ccedil;&atilde;o.</td></tr>
+    <tr><td class="ln">13</td><td class="src">        <b>if</b> min_idx != i:</td><td class="cm">Se o menor j&aacute; estava no lugar certo, n&atilde;o gasta troca nenhuma.</td></tr>
+    <tr><td class="ln">14</td><td class="src">            a[i], a[min_idx] = a[min_idx], a[i]</td><td class="cm">Uma &uacute;nica troca coloca o menor na casa <tt>i</tt>.</td></tr>
+    <tr><td class="ln">15</td><td class="src">            moves += 2</td><td class="cm">Duas c&eacute;lulas mudaram de conte&uacute;do.</td></tr>
+    <tr><td class="ln">16</td><td class="src"> </td><td class="cm"></td></tr>
+    <tr><td class="ln">17</td><td class="src">    <b>return</b> a, comps, moves</td><td class="cm">Lista pronta e os dois placares.</td></tr>
+  </table>
+
+  <h2>Linha por linha, o que est&aacute; acontecendo</h2>
+  <ul class="lbl">
+    <li><b>L7</b> Divide a lista em duas partes imagin&aacute;rias: da esquerda at&eacute; <tt>i-1</tt> j&aacute; est&aacute; pronto e congelado; de <tt>i</tt> para frente est&aacute; bagun&ccedil;ado.</li>
+    <li><b>L8 a L12</b> A "elei&ccedil;&atilde;o do menor". Guarda um candidato (<tt>min_idx</tt>) e vai substituindo o candidato sempre que aparece alguém menor.</li>
+    <li><b>L10</b> Aqui est&aacute; o motivo do melhor caso tamb&eacute;m ser O(n&sup2;): o la&ccedil;o de dentro nunca pode parar mais cedo, porque o menor pode estar na &uacute;ltima posi&ccedil;&atilde;o.</li>
+    <li><b>L13 a L15</b> A troca acontece fora do la&ccedil;o de dentro, uma s&oacute; vez por passada. Por isso este algoritmo &eacute; bom quando mover elementos &eacute; caro.</li>
+    <li><b>L14</b> Esta troca "por cima" &eacute; tamb&eacute;m o motivo da <b>instabilidade</b>: ela pode jogar um elemento igual para tr&aacute;s do seu par e inverter a ordem original dos empates.</li>
+    <li><b>L17</b> Devolve a tripla padr&atilde;o do trabalho.</li>
+  </ul>
+
+  <div class="box">
+    <div class="t">Desenho mental</div>
+    <p>&Eacute; como escolher time no recreio: voc&ecirc; olha todos os que sobraram, aponta o escolhido e s&oacute; ent&atilde;o ele sai do grupo e entra na fila.</p>
+    <pre>[5 3 8 1]   olha tudo, menor = 1  ->  troca com a casa 0
+[1|3 8 5]   olha o resto, menor = 3  ->  já está no lugar
+[1 3|8 5]   olha o resto, menor = 5  ->  troca com a casa 2
+[1 3 5|8]   sobrou um só: pronto
+ ^pronto ^bagunçado</pre>
+  </div>
+
+  <div class="box warn">
+    <div class="t">Compara&ccedil;&atilde;o r&aacute;pida com o Bubble Sort</div>
+    <p>Os dois fazem mais ou menos o mesmo n&uacute;mero de <b>compara&ccedil;&otilde;es</b> (perto de n&sup2;/2). A diferen&ccedil;a est&aacute; nas <b>movimenta&ccedil;&otilde;es</b>: o Bubble troca a toda hora, o Selection troca no m&aacute;ximo uma vez por passada.</p>
+  </div>
+
+
+  <div class="box warn">
+    <div class="t">Contagem real, medida com n = 1000</div>
+    <table class="nums">
+      <tr><th>Entrada</th><th style="text-align:right">Compara&ccedil;&otilde;es</th><th style="text-align:right">Movimenta&ccedil;&otilde;es</th><th>O que isso mostra</th></tr>
+      <tr><td>aleat&oacute;ria</td><td class="v">499&thinsp;500</td><td class="v">1&thinsp;984</td><td class="note">olha muito, move quase nada</td></tr>
+      <tr><td>j&aacute; ordenada</td><td class="v">499&thinsp;500</td><td class="v">0</td><td class="note">compara o mesmo tanto: n&atilde;o existe atalho aqui</td></tr>
+      <tr><td>invertida</td><td class="v">499&thinsp;500</td><td class="v">1&thinsp;000</td><td class="note">compare com as 999&thinsp;000 do Bubble Sort</td></tr>
+    </table>
+    <p class="srcnote">Valores obtidos rodando <tt>selection_sort</tt> de <tt>classical.py</tt> com <tt>random.seed(42)</tt>, n = 1000.</p>
+  </div>
+
+  <div class="foot"><span>An&aacute;lise e Projeto de Algoritmos &middot; TP1 &middot; M&eacute;todos de Ordena&ccedil;&atilde;o</span><span>2 de 5</span></div>
+</section>
+<!-- ============ PAGINA 3: INSERTION SORT ============ -->
+<section class="page">
+  <div class="head">
+    <div class="row">
+      <span class="num">3</span>
+      <h1>Insertion Sort</h1>
+      <span class="file">classical.py, linhas 58 a 84</span>
+    </div>
+  </div>
+
+  <p class="idea"><b>Ideia em uma frase:</b> igual a organizar cartas na m&atilde;o. Pegue a pr&oacute;xima carta, empurre para a direita todas as cartas maiores que ela e encaixe a carta no buraco que se abriu.</p>
+
+  <div class="chips">
+    <span class="chip y"><b>Melhor:</b> O(n)</span>
+    <span class="chip"><b>M&eacute;dio:</b> O(n&sup2;)</span>
+    <span class="chip"><b>Pior:</b> O(n&sup2;)</span>
+    <span class="chip"><b>Est&aacute;vel:</b> sim</span>
+    <span class="chip"><b>Mem&oacute;ria extra:</b> O(1)</span>
+    <span class="chip y"><b>&Oacute;timo para:</b> listas quase ordenadas</span>
+  </div>
+
+  <h2>C&oacute;digo comentado <span>(coment&aacute;rios pequenos &agrave; direita de cada linha)</span></h2>
+  <table class="code">
+    <tr><td class="ln">1</td><td class="src"><b>def</b> insertion_sort(arr):</td><td class="cm">Devolve (ordenada, compara&ccedil;&otilde;es, movimenta&ccedil;&otilde;es).</td></tr>
+    <tr><td class="ln">2</td><td class="src">    a = <b>list</b>(arr)</td><td class="cm">C&oacute;pia de trabalho.</td></tr>
+    <tr><td class="ln">3</td><td class="src">    n = <b>len</b>(a)</td><td class="cm">Tamanho da lista.</td></tr>
+    <tr><td class="ln">4</td><td class="src">    comps = 0</td><td class="cm">Placar de compara&ccedil;&otilde;es.</td></tr>
+    <tr><td class="ln">5</td><td class="src">    moves = 0</td><td class="cm">Placar de movimenta&ccedil;&otilde;es.</td></tr>
+    <tr><td class="ln">6</td><td class="src"> </td><td class="cm"></td></tr>
+    <tr><td class="ln">7</td><td class="src">    <b>for</b> i <b>in</b> <b>range</b>(1, n):</td><td class="cm hl">Come&ccedil;a no segundo elemento: uma "m&atilde;o" com uma carta s&oacute; j&aacute; est&aacute; ordenada.</td></tr>
+    <tr><td class="ln">8</td><td class="src">        key = a[i]</td><td class="cm">Tira a carta da lista e guarda na m&atilde;o. Agora a casa <tt>i</tt> pode ser sobrescrita.</td></tr>
+    <tr><td class="ln">9</td><td class="src">        moves += 1</td><td class="cm">Tirar a carta j&aacute; conta como 1 movimenta&ccedil;&atilde;o.</td></tr>
+    <tr><td class="ln">10</td><td class="src">        j = i - 1</td><td class="cm">Dedo apontando para o vizinho da esquerda.</td></tr>
+    <tr><td class="ln">11</td><td class="src">        <b>while</b> j &gt;= 0:</td><td class="cm">Anda para a esquerda enquanto n&atilde;o cair fora da lista.</td></tr>
+    <tr><td class="ln">12</td><td class="src">            comps += 1</td><td class="cm">Uma compara&ccedil;&atilde;o por passo do dedo.</td></tr>
+    <tr><td class="ln">13</td><td class="src">            <b>if</b> a[j] &gt; key:</td><td class="cm">O vizinho da esquerda &eacute; maior que a carta na m&atilde;o?</td></tr>
+    <tr><td class="ln">14</td><td class="src">                a[j + 1] = a[j]</td><td class="cm">Empurra o vizinho uma casa para a direita (n&atilde;o &eacute; troca, &eacute; c&oacute;pia).</td></tr>
+    <tr><td class="ln">15</td><td class="src">                moves += 1</td><td class="cm">Uma c&eacute;lula mudou, ent&atilde;o soma 1 (e n&atilde;o 2 como na troca).</td></tr>
+    <tr><td class="ln">16</td><td class="src">                j -= 1</td><td class="cm">O buraco andou para a esquerda; continua olhando.</td></tr>
+    <tr><td class="ln">17</td><td class="src">            <b>else</b>:</td><td class="cm">O vizinho &eacute; menor ou igual &agrave; carta.</td></tr>
+    <tr><td class="ln">18</td><td class="src">                <b>break</b></td><td class="cm hl">Achou o lugar certo e para. &Eacute; isto que d&aacute; O(n) quando a lista j&aacute; est&aacute; quase ordenada.</td></tr>
+    <tr><td class="ln">19</td><td class="src">        a[j + 1] = key</td><td class="cm">Encaixa a carta no buraco. O <tt>+1</tt> existe porque <tt>j</tt> j&aacute; passou um passo demais.</td></tr>
+    <tr><td class="ln">20</td><td class="src">        moves += 1</td><td class="cm">Encaixar tamb&eacute;m &eacute; 1 movimenta&ccedil;&atilde;o.</td></tr>
+    <tr><td class="ln">21</td><td class="src"> </td><td class="cm"></td></tr>
+    <tr><td class="ln">22</td><td class="src">    <b>return</b> a, comps, moves</td><td class="cm">Lista pronta e os dois placares.</td></tr>
+  </table>
+
+  <h2>Linha por linha, o que est&aacute; acontecendo</h2>
+  <ul class="lbl">
+    <li><b>L7</b> Trata a lista como "m&atilde;o ordenada &agrave; esquerda" e "monte bagun&ccedil;ado &agrave; direita". Cada volta transfere uma carta do monte para a m&atilde;o.</li>
+    <li><b>L8 a L10</b> Guarda a carta em <tt>key</tt>. Isso &eacute; essencial: a casa <tt>i</tt> vai ser sobrescrita na linha 14, e sem a c&oacute;pia o valor seria perdido.</li>
+    <li><b>L11 a L16</b> O empurr&atilde;o. Cada vizinho maior desliza uma casa para a direita, abrindo espa&ccedil;o passo a passo.</li>
+    <li><b>L13</b> A compara&ccedil;&atilde;o &eacute; <tt>&gt;</tt> (maior estrito), n&atilde;o <tt>&gt;=</tt>. &Eacute; exatamente isso que garante a <b>estabilidade</b>: elementos iguais nunca s&atilde;o empurrados, ent&atilde;o mant&ecirc;m a ordem original.</li>
+    <li><b>L18</b> O <tt>break</tt> &eacute; a economia do algoritmo. Se a lista chega ordenada, cada carta compara uma vez com o vizinho e para: n compara&ccedil;&otilde;es no total.</li>
+    <li><b>L19</b> Depois do <tt>break</tt>, <tt>j</tt> aponta para o &uacute;ltimo elemento menor ou igual. Portanto o buraco est&aacute; em <tt>j+1</tt>.</li>
+    <li><b>L22</b> Devolve a tripla padr&atilde;o do trabalho.</li>
+  </ul>
+
+  <div class="box">
+    <div class="t">Desenho mental: encaixando a carta 1</div>
+    <pre>mão ordenada: [3 5 8]     carta na mão (key) = 1
+[3 5 8 _]   8 > 1  ->  empurra o 8 para a direita
+[3 5 _ 8]   5 > 1  ->  empurra o 5
+[3 _ 5 8]   3 > 1  ->  empurra o 3
+[_ 3 5 8]   j saiu da lista (j = -1)  ->  encaixa em j+1 = 0
+[1 3 5 8]   pronto</pre>
+  </div>
+
+
+  <div class="box warn">
+    <div class="t">Contagem real, medida com n = 1000</div>
+    <table class="nums">
+      <tr><th>Entrada</th><th style="text-align:right">Compara&ccedil;&otilde;es</th><th style="text-align:right">Movimenta&ccedil;&otilde;es</th><th>O que isso mostra</th></tr>
+      <tr><td>aleat&oacute;ria</td><td class="v">238&thinsp;487</td><td class="v">239&thinsp;491</td><td class="note">metade das compara&ccedil;&otilde;es do Bubble e do Selection</td></tr>
+      <tr><td>j&aacute; ordenada</td><td class="v">999</td><td class="v">1&thinsp;998</td><td class="note">o melhor caso O(n): uma compara&ccedil;&atilde;o por elemento</td></tr>
+      <tr><td>invertida</td><td class="v">499&thinsp;500</td><td class="v">501&thinsp;498</td><td class="note">o pior caso: cada carta viaja at&eacute; o in&iacute;cio</td></tr>
+    </table>
+    <p class="srcnote">Valores obtidos rodando <tt>insertion_sort</tt> de <tt>classical.py</tt> com <tt>random.seed(42)</tt>, n = 1000.</p>
+  </div>
+
+  <div class="foot"><span>An&aacute;lise e Projeto de Algoritmos &middot; TP1 &middot; M&eacute;todos de Ordena&ccedil;&atilde;o</span><span>3 de 5</span></div>
+</section>
+<!-- ============ PAGINA 4: MERGE SORT ============ -->
+<section class="page dense">
+  <div class="head">
+    <div class="row">
+      <span class="num">4</span>
+      <h1>Merge Sort</h1>
+      <span class="file">classical.py, linhas 87 a 136</span>
+    </div>
+  </div>
+
+  <p class="idea"><b>Ideia em uma frase:</b> corte a lista no meio at&eacute; sobrarem peda&ccedil;os de 1 elemento (que j&aacute; est&atilde;o ordenados por defini&ccedil;&atilde;o) e depois junte os peda&ccedil;os dois a dois, sempre pegando o menor da frente de cada um.</p>
+
+  <div class="chips">
+    <span class="chip y"><b>Melhor, m&eacute;dio e pior:</b> O(n log n)</span>
+    <span class="chip"><b>Est&aacute;vel:</b> sim</span>
+    <span class="chip"><b>Mem&oacute;ria extra:</b> O(n)</span>
+    <span class="chip"><b>Estrat&eacute;gia:</b> divis&atilde;o e conquista</span>
+  </div>
+
+  <h2>C&oacute;digo comentado <span>(coment&aacute;rios pequenos &agrave; direita de cada linha)</span></h2>
+  <table class="code">
+    <tr><td class="ln">1</td><td class="src"><b>def</b> merge_sort(arr):</td><td class="cm">Fun&ccedil;&atilde;o de fora: s&oacute; prepara o terreno.</td></tr>
+    <tr><td class="ln">2</td><td class="src">    a = <b>list</b>(arr)</td><td class="cm">C&oacute;pia de trabalho.</td></tr>
+    <tr><td class="ln">3</td><td class="src">    n = <b>len</b>(a)</td><td class="cm">Tamanho da lista.</td></tr>
+    <tr><td class="ln">4</td><td class="src">    <b>if</b> n &lt;= 1:</td><td class="cm">Lista de 0 ou 1 elemento.</td></tr>
+    <tr><td class="ln">5</td><td class="src">        <b>return</b> a, 0, 0</td><td class="cm">J&aacute; est&aacute; ordenada e n&atilde;o custou nada.</td></tr>
+    <tr><td class="ln">6</td><td class="src">    comps = [0]</td><td class="cm hl">Lista de uma posi&ccedil;&atilde;o usada como "caixinha": a fun&ccedil;&atilde;o de dentro consegue mudar o que est&aacute; dentro da caixa. Com um n&uacute;mero solto n&atilde;o conseguiria.</td></tr>
+    <tr><td class="ln">7</td><td class="src">    moves = [0]</td><td class="cm">Mesma ideia para as movimenta&ccedil;&otilde;es.</td></tr>
+    <tr><td class="ln">8</td><td class="src"> </td><td class="cm"></td></tr>
+    <tr><td class="ln">9</td><td class="src">    <b>def</b> _merge_sort_rec(lst):</td><td class="cm">Fun&ccedil;&atilde;o de dentro: recebe um peda&ccedil;o e devolve o peda&ccedil;o ordenado.</td></tr>
+    <tr><td class="ln">10</td><td class="src">        <b>if</b> <b>len</b>(lst) &lt;= 1:</td><td class="cm hl"><b>Caso base.</b> Sem ele a recurs&atilde;o nunca pararia.</td></tr>
+    <tr><td class="ln">11</td><td class="src">            <b>return</b> lst</td><td class="cm">Peda&ccedil;o de 1 elemento devolvido do jeito que veio.</td></tr>
+    <tr><td class="ln">12</td><td class="src">        mid = <b>len</b>(lst) // 2</td><td class="cm">Divis&atilde;o inteira: acha o meio.</td></tr>
+    <tr><td class="ln">13</td><td class="src">        left = _merge_sort_rec(lst[:mid])</td><td class="cm">Manda a metade esquerda resolver o pr&oacute;prio problema.</td></tr>
+    <tr><td class="ln">14</td><td class="src">        right = _merge_sort_rec(lst[mid:])</td><td class="cm">O mesmo com a metade direita. Aqui nascem as O(n) c&oacute;pias de mem&oacute;ria.</td></tr>
+    <tr><td class="ln">15</td><td class="src"> </td><td class="cm"></td></tr>
+    <tr><td class="ln">16</td><td class="src">        merged = []</td><td class="cm">Lista nova onde as duas metades ordenadas ser&atilde;o costuradas.</td></tr>
+    <tr><td class="ln">17</td><td class="src">        i = j = 0</td><td class="cm">Dois dedos, um na frente de cada metade.</td></tr>
+    <tr><td class="ln">18</td><td class="src">        <b>while</b> i &lt; <b>len</b>(left) <b>and</b> j &lt; <b>len</b>(right):</td><td class="cm">Enquanto as duas metades ainda tiverem cartas.</td></tr>
+    <tr><td class="ln">19</td><td class="src">            comps[0] += 1</td><td class="cm">Uma compara&ccedil;&atilde;o por elemento costurado.</td></tr>
+    <tr><td class="ln">20</td><td class="src">            <b>if</b> left[i] &lt;= right[j]:</td><td class="cm hl">O <tt>&lt;=</tt> (e n&atilde;o <tt>&lt;</tt>) garante a <b>estabilidade</b>: no empate a esquerda vai primeiro.</td></tr>
+    <tr><td class="ln">21</td><td class="src">                merged.append(left[i])</td><td class="cm">Copia o menor para a lista final.</td></tr>
+    <tr><td class="ln">22</td><td class="src">                moves[0] += 1</td><td class="cm">Uma escrita, uma movimenta&ccedil;&atilde;o.</td></tr>
+    <tr><td class="ln">23</td><td class="src">                i += 1</td><td class="cm">Dedo da esquerda avan&ccedil;a.</td></tr>
+    <tr><td class="ln">24</td><td class="src">            <b>else</b>:</td><td class="cm">O menor estava na direita.</td></tr>
+    <tr><td class="ln">25</td><td class="src">                merged.append(right[j])</td><td class="cm">Copia o da direita.</td></tr>
+    <tr><td class="ln">26</td><td class="src">                moves[0] += 1</td><td class="cm">Conta a movimenta&ccedil;&atilde;o.</td></tr>
+    <tr><td class="ln">27</td><td class="src">                j += 1</td><td class="cm">Dedo da direita avan&ccedil;a.</td></tr>
+    <tr><td class="ln">28</td><td class="src"> </td><td class="cm"></td></tr>
+    <tr><td class="ln">29</td><td class="src">        <b>while</b> i &lt; <b>len</b>(left):</td><td class="cm">Uma metade acabou antes da outra.</td></tr>
+    <tr><td class="ln">30</td><td class="src">            merged.append(left[i]); moves[0] += 1; i += 1</td><td class="cm hl">Despeja o resto da esquerda <b>sem comparar</b>: ele j&aacute; est&aacute; ordenado e j&aacute; &eacute; o maior de todos.</td></tr>
+    <tr><td class="ln">31</td><td class="src">        <b>while</b> j &lt; <b>len</b>(right):</td><td class="cm">O mesmo do outro lado.</td></tr>
+    <tr><td class="ln">32</td><td class="src">            merged.append(right[j]); moves[0] += 1; j += 1</td><td class="cm">Despeja o resto da direita.</td></tr>
+    <tr><td class="ln">33</td><td class="src">        <b>return</b> merged</td><td class="cm">Entrega o peda&ccedil;o costurado para quem chamou.</td></tr>
+    <tr><td class="ln">34</td><td class="src"> </td><td class="cm"></td></tr>
+    <tr><td class="ln">35</td><td class="src">    result = _merge_sort_rec(a)</td><td class="cm">Dispara a recurs&atilde;o com a lista inteira.</td></tr>
+    <tr><td class="ln">36</td><td class="src">    <b>return</b> result, comps[0], moves[0]</td><td class="cm">Tira os placares das caixinhas e devolve a tripla.</td></tr>
+  </table>
+  <p style="font-size:6.8pt;color:#6b6b6b;margin:3pt 0 0 0;">As linhas 30 e 32 aparecem em tr&ecirc;s linhas cada uma no arquivo original (linhas 123 a 131 de <tt>classical.py</tt>); foram juntadas aqui apenas para o c&oacute;digo caber em uma p&aacute;gina.</p>
+
+  <h2>Linha por linha, o que est&aacute; acontecendo</h2>
+  <ul class="lbl c3">
+    <li><b>L6 e L7</b> Truque de escopo do Python. Uma fun&ccedil;&atilde;o de dentro pode <b>ler</b> uma vari&aacute;vel de fora, mas n&atilde;o pode reatribuir. Guardando o n&uacute;mero dentro de uma lista, a fun&ccedil;&atilde;o altera o conte&uacute;do em vez da vari&aacute;vel.</li>
+    <li><b>L10 e L11</b> O ch&atilde;o da recurs&atilde;o. Peda&ccedil;o de 1 elemento &eacute; ordenado por defini&ccedil;&atilde;o.</li>
+    <li><b>L12 a L14</b> A fase <b>dividir</b>. Cada n&iacute;vel corta os peda&ccedil;os pela metade, por isso existem log&#8322;n n&iacute;veis.</li>
+    <li><b>L18 a L27</b> A fase <b>conquistar</b> (o <i>merge</i>). Cada n&iacute;vel toca n elementos, e n vezes log&#8322;n n&iacute;veis d&aacute; O(n log n) sempre, sem melhor nem pior caso.</li>
+    <li><b>L29 a L32</b> A "rabeira". Sem essas duas varreduras, os elementos que sobraram em uma das metades ficariam de fora do resultado.</li>
+    <li><b>L35 e L36</b> Dispara tudo e devolve a lista costurada com os placares.</li>
+  </ul>
+
+  <div class="box">
+    <div class="t">Desenho mental: descer cortando, subir costurando</div>
+    <pre>               [5 3 8 1]              &lt;-  divide no meio
+                /     \
+         [5 3]           [8 1]        &lt;-  divide de novo
+         /   \           /   \
+      [5]     [3]     [8]     [1]     &lt;-  chão da recursão
+         \   /           \   /
+         [3 5]           [1 8]        &lt;-  costura (merge)
+                \     /
+               [1 3 5 8]              &lt;-  costura final</pre>
+  </div>
+
+  <p class="oneline"><b>Contagem real, n = 1000 (seed 42):</b> aleat&oacute;ria <tt>8&thinsp;704</tt> compara&ccedil;&otilde;es, ordenada <tt>4&thinsp;932</tt>, invertida <tt>5&thinsp;044</tt>. As movimenta&ccedil;&otilde;es s&atilde;o <tt>9&thinsp;976</tt> nos tr&ecirc;s casos, porque o merge sempre copia todos os elementos de todos os n&iacute;veis.</p>
+
+  <div class="foot"><span>An&aacute;lise e Projeto de Algoritmos &middot; TP1 &middot; M&eacute;todos de Ordena&ccedil;&atilde;o</span><span>4 de 5</span></div>
+</section>
+<!-- ============ PAGINA 5: QUICK SORT ============ -->
+<section class="page dense">
+  <div class="head">
+    <div class="row">
+      <span class="num">5</span>
+      <h1>Quick Sort</h1>
+      <span class="file">classical.py, linhas 139 a 204 &middot; parti&ccedil;&atilde;o de Hoare + mediana de tr&ecirc;s</span>
+    </div>
+  </div>
+
+  <p class="idea"><b>Ideia em uma frase:</b> escolha um valor de refer&ecirc;ncia (o piv&ocirc;), jogue tudo que &eacute; menor para a esquerda e tudo que &eacute; maior para a direita, e repita a mesma brincadeira dentro de cada lado.</p>
+
+  <div class="chips">
+    <span class="chip y"><b>Melhor e m&eacute;dio:</b> O(n log n)</span>
+    <span class="chip"><b>Pior:</b> O(n&sup2;)</span>
+    <span class="chip"><b>Est&aacute;vel:</b> n&atilde;o</span>
+    <span class="chip"><b>Mem&oacute;ria extra:</b> O(log n) de pilha</span>
+    <span class="chip"><b>Ordena:</b> no pr&oacute;prio vetor</span>
+  </div>
+
+  <h2>C&oacute;digo comentado <span>(coment&aacute;rios pequenos &agrave; direita de cada linha)</span></h2>
+  <table class="code">
+    <tr><td class="ln">1</td><td class="src"><b>def</b> quick_sort(arr):</td><td class="cm">Fun&ccedil;&atilde;o de fora: prepara e dispara.</td></tr>
+    <tr><td class="ln">2</td><td class="src">    a = <b>list</b>(arr)</td><td class="cm">C&oacute;pia de trabalho, ordenada no lugar.</td></tr>
+    <tr><td class="ln">3</td><td class="src">    n = <b>len</b>(a)</td><td class="cm">Tamanho.</td></tr>
+    <tr><td class="ln">4</td><td class="src">    <b>if</b> n &lt;= 1:</td><td class="cm">Lista de 0 ou 1 elemento.</td></tr>
+    <tr><td class="ln">5</td><td class="src">        <b>return</b> a, 0, 0</td><td class="cm">J&aacute; est&aacute; pronta.</td></tr>
+    <tr><td class="ln">6</td><td class="src">    comps = [0]</td><td class="cm">Caixinha de placar (mesmo truque do Merge Sort).</td></tr>
+    <tr><td class="ln">7</td><td class="src">    moves = [0]</td><td class="cm">Caixinha das movimenta&ccedil;&otilde;es.</td></tr>
+    <tr><td class="ln">8</td><td class="src"> </td><td class="cm"></td></tr>
+    <tr><td class="ln">9</td><td class="src">    <b>def</b> _median_of_three(low, high):</td><td class="cm hl">Escolhe um piv&ocirc; decente olhando in&iacute;cio, meio e fim.</td></tr>
+    <tr><td class="ln">10</td><td class="src">        mid = (low + high) // 2</td><td class="cm">Posi&ccedil;&atilde;o do meio do trecho.</td></tr>
+    <tr><td class="ln">11</td><td class="src">        comps[0] += 3</td><td class="cm">S&atilde;o sempre exatamente 3 compara&ccedil;&otilde;es, contadas de uma vez.</td></tr>
+    <tr><td class="ln">12</td><td class="src">        <b>if</b> a[low] &gt; a[mid]:  troca(low, mid);  moves[0] += 2</td><td class="cm">Ordena os tr&ecirc;s entre si com tr&ecirc;s compara&ccedil;&otilde;es.</td></tr>
+    <tr><td class="ln">13</td><td class="src">        <b>if</b> a[low] &gt; a[high]: troca(low, high); moves[0] += 2</td><td class="cm">Depois destas tr&ecirc;s linhas vale: a[low] &lt;= a[mid] &lt;= a[high].</td></tr>
+    <tr><td class="ln">14</td><td class="src">        <b>if</b> a[mid] &gt; a[high]: troca(mid, high); moves[0] += 2</td><td class="cm">Logo o valor do meio &eacute; a mediana dos tr&ecirc;s.</td></tr>
+    <tr><td class="ln">15</td><td class="src">        <b>return</b> mid</td><td class="cm">Devolve a posi&ccedil;&atilde;o do piv&ocirc; escolhido.</td></tr>
+    <tr><td class="ln">16</td><td class="src"> </td><td class="cm"></td></tr>
+    <tr><td class="ln">17</td><td class="src">    <b>def</b> _quick_sort_rec(low, high):</td><td class="cm">Ordena o trecho fechado [low, high].</td></tr>
+    <tr><td class="ln">18</td><td class="src">        <b>if</b> low &gt;= high:</td><td class="cm hl">Caso base: trecho vazio ou de 1 elemento.</td></tr>
+    <tr><td class="ln">19</td><td class="src">            <b>return</b></td><td class="cm">Nada a fazer, volta.</td></tr>
+    <tr><td class="ln">20</td><td class="src">        pivot_idx = _median_of_three(low, high)</td><td class="cm">Evita o pior caso em listas j&aacute; ordenadas.</td></tr>
+    <tr><td class="ln">21</td><td class="src">        pivot = a[pivot_idx]</td><td class="cm hl">Guarda o <b>valor</b>, n&atilde;o o &iacute;ndice. As trocas seguintes mexem nas posi&ccedil;&otilde;es, e o valor continua v&aacute;lido.</td></tr>
+    <tr><td class="ln">22</td><td class="src">        i = low</td><td class="cm">Dedo que caminha da esquerda para a direita.</td></tr>
+    <tr><td class="ln">23</td><td class="src">        j = high</td><td class="cm">Dedo que caminha da direita para a esquerda.</td></tr>
+    <tr><td class="ln">24</td><td class="src">        <b>while</b> i &lt;= j:</td><td class="cm">Continua at&eacute; os dois dedos se cruzarem.</td></tr>
+    <tr><td class="ln">25</td><td class="src">            <b>while</b> <b>True</b>:</td><td class="cm">Dedo esquerdo anda...</td></tr>
+    <tr><td class="ln">26</td><td class="src">                comps[0] += 1</td><td class="cm">Conta a compara&ccedil;&atilde;o, inclusive a que faz o dedo parar.</td></tr>
+    <tr><td class="ln">27</td><td class="src">                <b>if</b> a[i] &lt; pivot: i += 1</td><td class="cm">Enquanto achar valores menores que o piv&ocirc;, segue em frente.</td></tr>
+    <tr><td class="ln">28</td><td class="src">                <b>else</b>: <b>break</b></td><td class="cm">Parou em algo que deveria estar na direita.</td></tr>
+    <tr><td class="ln">29</td><td class="src">            <b>while</b> <b>True</b>:</td><td class="cm">Dedo direito anda...</td></tr>
+    <tr><td class="ln">30</td><td class="src">                comps[0] += 1</td><td class="cm">Conta a compara&ccedil;&atilde;o.</td></tr>
+    <tr><td class="ln">31</td><td class="src">                <b>if</b> a[j] &gt; pivot: j -= 1</td><td class="cm">Enquanto achar valores maiores, recua.</td></tr>
+    <tr><td class="ln">32</td><td class="src">                <b>else</b>: <b>break</b></td><td class="cm">Parou em algo que deveria estar na esquerda.</td></tr>
+    <tr><td class="ln">33</td><td class="src">            <b>if</b> i &lt;= j:</td><td class="cm">Se os dedos ainda n&atilde;o se cruzaram, os dois est&atilde;o no lado errado.</td></tr>
+    <tr><td class="ln">34</td><td class="src">                <b>if</b> i != j:</td><td class="cm">Evita a troca in&uacute;til de um elemento consigo mesmo.</td></tr>
+    <tr><td class="ln">35</td><td class="src">                    a[i], a[j] = a[j], a[i]</td><td class="cm">Uma troca resolve dois elementos de uma vez.</td></tr>
+    <tr><td class="ln">36</td><td class="src">                    moves[0] += 2</td><td class="cm">Duas c&eacute;lulas mudaram.</td></tr>
+    <tr><td class="ln">37</td><td class="src">                i += 1</td><td class="cm hl">Os dedos precisam avan&ccedil;ar depois da troca, sen&atilde;o o la&ccedil;o ficaria preso para sempre.</td></tr>
+    <tr><td class="ln">38</td><td class="src">                j -= 1</td><td class="cm hl">O mesmo do outro lado.</td></tr>
+    <tr><td class="ln">39</td><td class="src">        <b>if</b> low &lt; j:</td><td class="cm">S&oacute; recursa se o lado esquerdo tiver 2 elementos ou mais.</td></tr>
+    <tr><td class="ln">40</td><td class="src">            _quick_sort_rec(low, j)</td><td class="cm">Resolve a metade dos menores.</td></tr>
+    <tr><td class="ln">41</td><td class="src">        <b>if</b> i &lt; high:</td><td class="cm">O mesmo teste para o lado direito.</td></tr>
+    <tr><td class="ln">42</td><td class="src">            _quick_sort_rec(i, high)</td><td class="cm">Resolve a metade dos maiores.</td></tr>
+    <tr><td class="ln">43</td><td class="src"> </td><td class="cm"></td></tr>
+    <tr><td class="ln">44</td><td class="src">    _quick_sort_rec(0, n - 1)</td><td class="cm">Dispara com a lista inteira.</td></tr>
+    <tr><td class="ln">45</td><td class="src">    <b>return</b> a, comps[0], moves[0]</td><td class="cm">Devolve a tripla padr&atilde;o do trabalho.</td></tr>
+  </table>
+  <p style="font-size:6.4pt;color:#6b6b6b;margin:2.5pt 0 0 0;">Nas linhas 12 a 14, <tt>troca(x, y)</tt> representa a atribui&ccedil;&atilde;o dupla <tt>a[x], a[y] = a[y], a[x]</tt>, e as tr&ecirc;s instru&ccedil;&otilde;es aparecem em linhas separadas no arquivo original (linhas 156 a 164 de <tt>classical.py</tt>). Compactado apenas para caber em uma p&aacute;gina.</p>
+
+  <h2>Linha por linha, o que est&aacute; acontecendo</h2>
+  <ul class="lbl c3">
+    <li><b>L9 a L15</b> <b>Mediana de tr&ecirc;s.</b> Pegar sempre o primeiro elemento como piv&ocirc; &eacute; p&eacute;ssimo em listas j&aacute; ordenadas (cai para O(n&sup2;)). Olhar in&iacute;cio, meio e fim e pegar o do meio torna esse azar muito raro.</li>
+    <li><b>L21</b> Copiar o <b>valor</b> do piv&ocirc; &eacute; obrigat&oacute;rio. Se o c&oacute;digo usasse <tt>a[pivot_idx]</tt> dentro do la&ccedil;o, uma troca poderia mudar quem est&aacute; naquele &iacute;ndice e a parti&ccedil;&atilde;o quebraria.</li>
+    <li><b>L22 a L38</b> <b>Parti&ccedil;&atilde;o de Hoare.</b> Dois dedos caminham um contra o outro. Cada um para quando encontra alguém que est&aacute; no lado errado, e a&iacute; os dois trocam de lugar.</li>
+    <li><b>L27 e L31</b> Note que os testes s&atilde;o estritos (<tt>&lt;</tt> e <tt>&gt;</tt>). Isso faz os dedos pararem em elementos <b>iguais</b> ao piv&ocirc;, o que espalha os empates pelos dois lados e mant&eacute;m as parti&ccedil;&otilde;es equilibradas quando h&aacute; muitos valores repetidos.</li>
+    <li><b>L39 a L42</b> Quando o la&ccedil;o termina, <tt>j</tt> ficou &agrave; esquerda de <tt>i</tt>. Tudo at&eacute; <tt>j</tt> &eacute; menor ou igual ao piv&ocirc; e tudo de <tt>i</tt> para frente &eacute; maior ou igual. Nenhum elemento do meio precisa ser reexaminado.</li>
+    <li><b>Por que O(n&sup2;) no pior caso</b> Se o piv&ocirc; cair sempre na ponta, um lado fica com quase tudo e a recurs&atilde;o tem profundidade n em vez de log&#8322;n. A mediana de tr&ecirc;s existe justamente para dificultar isso.</li>
+  </ul>
+
+  <div class="box">
+    <div class="t">Desenho mental: os dois dedos se aproximando (piv&ocirc; = 5)</div>
+    <pre>mediana de 3 em [7 2 9 5 1 8 3]  ->  [3 2 9 5 1 8 7]  e  pivô = 5
+
+[3 2 9 5 1 8 7]   i anda e para no 9 (não é menor que 5)
+     i-->  <--j   j anda e para no 1 (não é maior que 5)  ->  trocam
+[3 2 1 5 9 8 7]   os dois dedos param no próprio 5 e se cruzam: fim
+ |__ <= 5 __| |_ >= 5 _|   recursa em [3 2 1] e em [9 8 7]</pre>
+  </div>
+
+  <p class="oneline"><b>Contagem real, n = 1000 (seed 42):</b> aleat&oacute;ria <tt>13&thinsp;807</tt> compara&ccedil;&otilde;es e <tt>5&thinsp;322</tt> movimenta&ccedil;&otilde;es; ordenada <tt>10&thinsp;542</tt> e <tt>0</tt>; invertida <tt>10&thinsp;549</tt> e <tt>1&thinsp;004</tt>. A mediana de tr&ecirc;s segurou o pior caso: nas entradas ordenada e invertida o custo ficou pr&oacute;ximo de n log&#8322;n, n&atilde;o de n&sup2;.</p>
+
+  <div class="foot"><span>An&aacute;lise e Projeto de Algoritmos &middot; TP1 &middot; M&eacute;todos de Ordena&ccedil;&atilde;o</span><span>5 de 5</span></div>
+</section>

@@ -1,0 +1,368 @@
+<meta charset="utf-8"><title>Complexidade de Tempo em 5 Slides</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Fira+Mono:wght@400;700&display=swap">
+<style>
+:root{
+  --ink:#141414; --ink2:#3d3d3d; --ink3:#6b6b6b;
+  --line:#d5d5d5; --line2:#eaeaea;
+  --gray:#f4f4f4; --gray2:#e9e9e9;
+  --yel:#fdf7dc; --yel2:#f7edbf; --yelline:#e3d391;
+}
+@page{ size:338.67mm 190.5mm; margin:11mm 12mm; }
+html,body{ margin:0; padding:0; }
+body{
+  font-family:"Fira Sans","DejaVu Sans",sans-serif; color:var(--ink); background:#fff;
+  font-size:13.6pt; line-height:1.28;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+.sl{ break-after:page; page-break-after:always; position:relative; min-height:167.5mm; }
+.sl:last-child{ break-after:auto; page-break-after:auto; }
+.sl.f1{ font-size:15.2pt; }
+.sl.f2{ font-size:14.4pt; }
+.sl.f3{ font-size:13.4pt; }
+.sl.f4{ font-size:15.2pt; }
+.sl.f5{ font-size:14.3pt; }
+tt{ font-family:"Fira Mono",monospace; font-size:0.93em; }
+
+.sh{ border-top:2.6pt solid var(--ink); padding-top:0.4em; margin-bottom:0.62em; }
+.sh .row{ display:flex; align-items:baseline; gap:0.66em; }
+.chip{ font-size:16pt; font-weight:700; color:#fff; background:var(--ink); padding:0.04em 0.42em; border-radius:2.5pt; }
+h1{ font-size:26.5pt; font-weight:700; margin:0; letter-spacing:-0.02em; line-height:1.05; }
+.tag{ margin-left:auto; font-family:"Fira Mono",monospace; font-size:9.6pt; color:var(--ink3); }
+.sub{ font-size:1.045em; margin:0.36em 0 0 0; line-height:1.3; }
+.sub b{ background:var(--yel2); padding:0 0.15em; }
+
+.cards{ display:flex; gap:0.62em; margin-top:0.6em; }
+.card{ flex:1; border:0.8pt solid var(--line); padding:0.5em 0.66em 0.58em 0.66em; display:flex; flex-direction:column; }
+.card.y{ background:var(--yel); border-color:var(--yelline); }
+.card.g{ background:var(--gray); }
+.card .no{ font-family:"Fira Mono",monospace; font-size:2.09em; font-weight:700; line-height:1; letter-spacing:-0.05em; }
+.card .nick{ font-size:0.91em; color:var(--ink3); margin:0.18em 0 0.44em 0; font-style:italic; }
+.card .lb{ font-size:0.73em; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink3); margin-top:0.5em; }
+.card p{ font-size:0.955em; margin:0.12em 0 0 0; line-height:1.3; }
+.card .big{ font-family:"Fira Mono",monospace; font-size:1.32em; font-weight:700; margin-top:0.1em; }
+.card .push{ margin-top:auto; }
+
+table.t{ width:100%; border-collapse:collapse; }
+table.t th{ font-size:0.78em; font-weight:700; text-align:left; background:var(--gray);
+  border:0.7pt solid var(--line); padding:0.28em 0.42em; }
+table.t td{ font-size:1em; border:0.7pt solid var(--line2); padding:0.28em 0.42em; vertical-align:middle; }
+table.t td.no{ font-family:"Fira Mono",monospace; font-size:1.14em; font-weight:700; white-space:nowrap; }
+table.t td.m{ font-family:"Fira Mono",monospace; font-size:0.955em; white-space:nowrap; }
+table.t td.r{ font-family:"Fira Mono",monospace; font-size:0.955em; text-align:right; white-space:nowrap; }
+table.t td.s{ font-size:0.91em; color:var(--ink3); }
+table.t tr.hi td{ background:var(--yel); }
+table.t tr.dk td{ background:var(--gray); }
+
+.bar{ height:0.62em; background:var(--ink); display:block; }
+.bar.gr{ background:#8f8f8f; }
+.bar.ye{ background:var(--ink); }
+.bwrap{ display:flex; align-items:center; gap:0.3em; }
+.bnote{ font-size:0.73em; color:var(--ink3); white-space:nowrap; }
+
+.stats{ display:flex; gap:0.62em; margin-top:0.6em; }
+.stat{ flex:1; border:0.8pt solid var(--line); padding:0.44em 0.66em; }
+.stat.y{ background:var(--yel); border-color:var(--yelline); }
+.stat .v{ font-family:"Fira Mono",monospace; font-size:1.73em; font-weight:700; line-height:1; }
+.stat .k{ font-size:0.86em; color:var(--ink2); margin-top:0.22em; line-height:1.25; }
+
+pre.mini{ margin:0.22em 0 0 0; font-family:"Fira Mono",monospace; font-size:0.78em;
+  line-height:1.35; background:#fbfbfb; border:0.6pt solid var(--line2); padding:0.24em 0.4em; white-space:pre; }
+
+.sf{ position:absolute; left:0; right:0; bottom:0; border-top:0.7pt solid var(--line);
+  padding-top:0.22em; font-size:9.6pt; color:var(--ink3); display:flex; }
+.sf span:last-child{ margin-left:auto; }
+.body{ padding-bottom:1.3em; }
+.note{ font-size:0.82em; color:var(--ink3); margin:0.4em 0 0 0; line-height:1.3; }
+.note b{ color:var(--ink); }
+.card p.note{ font-size:0.82em; }
+
+.bnote.warn{ background:var(--yel2); padding:0 0.24em; font-weight:700; color:var(--ink); }
+</style>
+<section class="sl f1">
+ <div class="body">
+  <div class="sh">
+    <div class="row">
+      <span class="chip">1</span>
+      <h1>As oito fam&iacute;lias de complexidade de tempo</h1>
+      <span class="tag">panorama</span>
+    </div>
+    <p class="sub">Complexidade de tempo n&atilde;o &eacute; o tempo no rel&oacute;gio, &eacute; <b>quantos passos o algoritmo faz</b>. A pergunta que separa tudo: <b>quando a entrada dobra, o que acontece com os passos?</b></p>
+  </div>
+
+  <table class="t">
+    <tr>
+      <th style="width:12%">Nota&ccedil;&atilde;o</th>
+      <th style="width:15%">Apelido</th>
+      <th style="width:24%">Quando n dobra, os passos...</th>
+      <th style="width:16%">Passos com n = 1&thinsp;000</th>
+      <th>Tamanho disso na escala (cada faixa &eacute; 10 vezes mais)</th>
+    </tr>
+    <tr class="hi">
+      <td class="no">O(1)</td><td>constante</td>
+      <td>n&atilde;o mudam <span class="bnote">(1&thinsp;&times;)</span></td><td class="r">1</td>
+      <td><div class="bwrap"><span class="bar" style="width:9%"></span><span class="bnote">o sonho</span></div></td>
+    </tr>
+    <tr class="hi">
+      <td class="no">O(log n)</td><td>logar&iacute;tmico</td>
+      <td>sobem <b>um</b> passo <span class="bnote">(1,1&thinsp;&times;)</span></td><td class="r">10</td>
+      <td><div class="bwrap"><span class="bar" style="width:18%"></span></div></td>
+    </tr>
+    <tr class="hi">
+      <td class="no">O(n)</td><td>linear</td>
+      <td>dobram <span class="bnote">(2&thinsp;&times;)</span></td><td class="r">1&thinsp;000</td>
+      <td><div class="bwrap"><span class="bar" style="width:36%"></span></div></td>
+    </tr>
+    <tr>
+      <td class="no">O(n log n)</td><td>linear-logar&iacute;tmico</td>
+      <td>dobram e um pouquinho <span class="bnote">(2,2&thinsp;&times;)</span></td><td class="r">9&thinsp;966</td>
+      <td><div class="bwrap"><span class="bar" style="width:45%"></span><span class="bnote">o teto do que d&aacute; para ordenar comparando</span></div></td>
+    </tr>
+    <tr class="dk">
+      <td class="no">O(n&sup2;)</td><td>quadr&aacute;tico</td>
+      <td>ficam <b>4 vezes</b> maiores</td><td class="r">1&thinsp;000&thinsp;000</td>
+      <td><div class="bwrap"><span class="bar gr" style="width:64%"></span></div></td>
+    </tr>
+    <tr class="dk">
+      <td class="no">O(n&sup3;)</td><td>c&uacute;bico</td>
+      <td>ficam <b>8 vezes</b> maiores</td><td class="r">1&thinsp;000&thinsp;000&thinsp;000</td>
+      <td><div class="bwrap"><span class="bar gr" style="width:91%"></span></div></td>
+    </tr>
+    <tr>
+      <td class="no">O(2&#8319;)</td><td>exponencial</td>
+      <td>ficam <b>ao quadrado</b></td><td class="r">302 d&iacute;gitos</td>
+      <td><div class="bwrap"><span class="bar ye" style="width:100%"></span><span class="bnote warn">&#9658; estourou a folha</span></div></td>
+    </tr>
+    <tr>
+      <td class="no">O(n!)</td><td>fatorial</td>
+      <td>nem tem compara&ccedil;&atilde;o poss&iacute;vel</td><td class="r">2&thinsp;568 d&iacute;gitos</td>
+      <td><div class="bwrap"><span class="bar ye" style="width:100%"></span><span class="bnote warn">&#9658; estourou muito mais</span></div></td>
+    </tr>
+  </table>
+
+  <p class="note"><b>Duas faxinas permitidas dentro do par&ecirc;ntese:</b> jogue fora as constantes (<tt>O(2n)</tt>, <tt>O(n/2)</tt> e <tt>O(n + 100)</tt> s&atilde;o todos <tt>O(n)</tt>) e jogue fora os termos menores (<tt>n&sup2; + 500n + 9</tt> vira <tt>O(n&sup2;)</tt>). A base do logaritmo tamb&eacute;m n&atilde;o aparece, porque <tt>log&#8322; n</tt> e <tt>log&#8321;&#8320; n</tt> s&oacute; diferem por uma constante.</p>
+  <p class="note"><b>Como ler a tabela:</b> as tr&ecirc;s primeiras linhas s&atilde;o boas em qualquer tamanho de entrada. A quarta &eacute; o melhor poss&iacute;vel para ordena&ccedil;&atilde;o por compara&ccedil;&atilde;o. As duas do meio ainda servem para entradas pequenas. As duas &uacute;ltimas s&atilde;o &uacute;teis apenas como aviso: <b>1&thinsp;000! tem 2&thinsp;568 d&iacute;gitos, e o universo tem cerca de 80 d&iacute;gitos de &aacute;tomos.</b></p>
+ </div>
+ <div class="sf"><span>An&aacute;lise e Projeto de Algoritmos &middot; Complexidade de tempo</span><span>1 de 5</span></div>
+</section>
+<section class="sl f2">
+ <div class="body">
+  <div class="sh">
+    <div class="row">
+      <span class="chip">2</span>
+      <h1>As baratas: crescem devagar, servem para qualquer n</h1>
+      <span class="tag">O(1) &middot; O(log n) &middot; O(n)</span>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card y">
+      <div class="no">O(1)</div>
+      <div class="nick">constante</div>
+      <p>O trabalho <b>n&atilde;o depende</b> do tamanho da entrada. Uma lista com 10 ou com 10 milh&otilde;es de itens custa igual.</p>
+      <div class="lb">Imagine</div>
+      <p>Pegar o livro da terceira prateleira. Voc&ecirc; vai direto, n&atilde;o importa quantos livros existam.</p>
+      <div class="lb">No seu c&oacute;digo</div>
+      <pre class="mini">a[5]
+len(a)
+a[i], a[j] = a[j], a[i]</pre>
+      <div class="lb push">Quando n dobra</div>
+      <div class="big">1&thinsp;&times; (nada muda)</div>
+    </div>
+
+    <div class="card y">
+      <div class="no">O(log n)</div>
+      <div class="nick">logar&iacute;tmico</div>
+      <p>Cada passo <b>joga metade do problema no lixo</b>. Poucos passos resolvem entradas gigantes.</p>
+      <div class="lb">Imagine</div>
+      <p>Achar uma palavra no dicion&aacute;rio abrindo sempre no meio. Mil p&aacute;ginas s&atilde;o resolvidas em 10 aberturas.</p>
+      <div class="lb">No seu c&oacute;digo</div>
+      <pre class="mini">busca binária
+a altura da recursão
+do Merge e do Quick Sort</pre>
+      <div class="lb push">Quando n dobra</div>
+      <div class="big">+1 passo</div>
+    </div>
+
+    <div class="card y">
+      <div class="no">O(n)</div>
+      <div class="nick">linear</div>
+      <p>Voc&ecirc; <b>olha cada elemento uma vez</b>. Dobrar a entrada dobra o trabalho, sem surpresa.</p>
+      <div class="lb">Imagine</div>
+      <p>Contar quantas balas h&aacute; num pote: n&atilde;o tem atalho, cada bala passa pela sua m&atilde;o uma vez.</p>
+      <div class="lb">No seu c&oacute;digo</div>
+      <pre class="mini">for x in a:
+    ...
+achar o mínimo da lista
+Bubble Sort no melhor caso</pre>
+      <div class="lb push">Quando n dobra</div>
+      <div class="big">2&thinsp;&times;</div>
+    </div>
+  </div>
+
+  <p class="note"><b>O detalhe que engana:</b> <tt>O(1)</tt> n&atilde;o significa "r&aacute;pido", significa "n&atilde;o muda com n". Um &uacute;nico passo <tt>O(1)</tt> pode ser lento, como abrir um arquivo no disco. E <tt>O(log n)</tt> &eacute; t&atilde;o barato que praticamente n&atilde;o sente a entrada crescer: de 1&thinsp;000 para 2&thinsp;000 elementos, ele pede <b>um</b> passo a mais.</p>
+ </div>
+ <div class="sf"><span>An&aacute;lise e Projeto de Algoritmos &middot; Complexidade de tempo</span><span>2 de 5</span></div>
+</section>
+<section class="sl f3">
+ <div class="body">
+  <div class="sh">
+    <div class="row">
+      <span class="chip">3</span>
+      <h1>O divisor de &aacute;guas: onde o seu TP1 ganha ou perde</h1>
+      <span class="tag">O(n log n) &middot; O(n&sup2;)</span>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card y" style="flex:1.05">
+      <div class="no">O(n log n)</div>
+      <div class="nick">linear-logar&iacute;tmico</div>
+      <p>Voc&ecirc; corta o problema pela metade v&aacute;rias vezes (isso &eacute; o <tt>log n</tt>) e em cada n&iacute;vel toca em todos os elementos (isso &eacute; o <tt>n</tt>).</p>
+      <div class="lb">Imagine</div>
+      <p>Dividir a turma em duplas, cada dupla se organiza, depois duplas de duplas se juntam. S&atilde;o 10 rodadas para 1&thinsp;000 alunos, e cada rodada passa por todos.</p>
+      <div class="lb">No seu c&oacute;digo</div>
+      <p><tt>merge_sort</tt> sempre; <tt>quick_sort</tt> no caso m&eacute;dio. <b>Nenhum algoritmo que ordena comparando elementos consegue fazer melhor que isso.</b></p>
+    </div>
+
+    <div class="card g" style="flex:1.05">
+      <div class="no">O(n&sup2;)</div>
+      <div class="nick">quadr&aacute;tico</div>
+      <p>Cada elemento &eacute; comparado com quase todos os outros. Um la&ccedil;o dentro de outro, e os dois andando pela lista inteira.</p>
+      <div class="lb">Imagine</div>
+      <p>Cada aluno da turma cumprimentando cada outro aluno, um por um. Com 30 alunos s&atilde;o 435 apertos de m&atilde;o; com 60, s&atilde;o 1&thinsp;770.</p>
+      <div class="lb">No seu c&oacute;digo</div>
+      <p><tt>bubble_sort</tt>, <tt>selection_sort</tt> e <tt>insertion_sort</tt>. F&aacute;ceis de escrever e de entender, e por isso valem como ponto de partida.</p>
+    </div>
+
+    <div class="card" style="flex:0.92">
+      <div class="lb" style="margin-top:0">A conta que decide</div>
+      <p style="margin-top:3pt">Dividindo <tt>n&sup2;</tt> por <tt>n log&#8322; n</tt> sobra <tt>n / log&#8322; n</tt>. Ou seja: <b>a vantagem do bom algoritmo cresce junto com a entrada.</b></p>
+      <table class="t" style="margin-top:6pt">
+        <tr><th>n</th><th style="text-align:right">O(n&sup2;) &eacute; ... vezes pior</th></tr>
+        <tr><td class="m">100</td><td class="r">15&thinsp;&times;</td></tr>
+        <tr><td class="m">1&thinsp;000</td><td class="r">100&thinsp;&times;</td></tr>
+        <tr class="hi"><td class="m">1&thinsp;000&thinsp;000</td><td class="r">50&thinsp;173&thinsp;&times;</td></tr>
+      </table>
+      <p class="note push">Para n pequeno a diferen&ccedil;a &eacute; irrelevante, e a&iacute; o algoritmo simples ganha no rel&oacute;gio. &Eacute; por isso que o seu <tt>dpes_sort</tt> chama o Insertion Sort em parti&ccedil;&otilde;es de at&eacute; 16 elementos.</p>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat y"><div class="v">8&thinsp;704</div><div class="k">compara&ccedil;&otilde;es do <tt>merge_sort</tt> com n = 1&thinsp;000 aleat&oacute;ria</div></div>
+    <div class="stat"><div class="v">499&thinsp;290</div><div class="k">compara&ccedil;&otilde;es do <tt>bubble_sort</tt> na mesma lista</div></div>
+    <div class="stat"><div class="v">57&thinsp;&times;</div><div class="k">mais trabalho para chegar ao <b>mesmo</b> resultado</div></div>
+    <div class="stat"><div class="v">13&thinsp;807</div><div class="k">do <tt>quick_sort</tt>: a teoria previa 1,386&thinsp;&times;&thinsp;n&thinsp;log&#8322;&thinsp;n = 13&thinsp;813</div></div>
+  </div>
+  <p class="note">N&uacute;meros medidos com os pr&oacute;prios contadores do seu <tt>classical.py</tt>, <tt>random.seed(42)</tt>, n = 1&thinsp;000.</p>
+ </div>
+ <div class="sf"><span>An&aacute;lise e Projeto de Algoritmos &middot; Complexidade de tempo</span><span>3 de 5</span></div>
+</section>
+<section class="sl f4">
+ <div class="body">
+  <div class="sh">
+    <div class="row">
+      <span class="chip">4</span>
+      <h1>As proibidas: existem, mas voc&ecirc; n&atilde;o vai poder usar</h1>
+      <span class="tag">O(n&sup3;) &middot; O(2&#8319;) &middot; O(n!)</span>
+    </div>
+    <p class="sub">O jeito honesto de sentir o tamanho de cada fam&iacute;lia: <b>d&ecirc; um or&ccedil;amento de 1 segundo</b> e pergunte qual entrada ainda cabe. Um passo por nanossegundo d&aacute; um bilh&atilde;o de passos por segundo.</p>
+  </div>
+
+  <div class="cards">
+    <div class="card g">
+      <div class="no">O(n&sup3;)</div>
+      <div class="nick">c&uacute;bico</div>
+      <p>Tr&ecirc;s la&ccedil;os aninhados. Aparece em multiplica&ccedil;&atilde;o de matrizes e em compara&ccedil;&atilde;o de todos os trios.</p>
+      <div class="lb push">Cabe em 1 segundo</div>
+      <div class="big">n = 1&thinsp;000</div>
+    </div>
+    <div class="card g">
+      <div class="no">O(2&#8319;)</div>
+      <div class="nick">exponencial</div>
+      <p>Para cada elemento a mais, o trabalho <b>dobra</b>. Aparece em "testar todos os subconjuntos".</p>
+      <div class="lb push">Cabe em 1 segundo</div>
+      <div class="big">n = 29</div>
+    </div>
+    <div class="card g">
+      <div class="no">O(n!)</div>
+      <div class="nick">fatorial</div>
+      <p>Testar <b>todas as ordens poss&iacute;veis</b>. &Eacute; o algoritmo de ordena&ccedil;&atilde;o mais bobo que existe: embaralhar at&eacute; dar sorte.</p>
+      <div class="lb push">Cabe em 1 segundo</div>
+      <div class="big">n = 12</div>
+    </div>
+    <div class="card" style="flex:1.5">
+      <div class="lb" style="margin-top:0">A mesma pergunta para todas as fam&iacute;lias</div>
+      <table class="t" style="margin-top:4pt">
+        <tr><th style="width:36%">Custo</th><th style="text-align:right">Maior n que cabe em 1 segundo</th></tr>
+        <tr class="hi"><td class="no" style="font-size:11pt">O(log n)</td><td class="r">absurdamente grande</td></tr>
+        <tr class="hi"><td class="no" style="font-size:11pt">O(n)</td><td class="r">1&thinsp;000&thinsp;000&thinsp;000</td></tr>
+        <tr class="hi"><td class="no" style="font-size:11pt">O(n log n)</td><td class="r">39&thinsp;620&thinsp;077</td></tr>
+        <tr><td class="no" style="font-size:11pt">O(n&sup2;)</td><td class="r">31&thinsp;622</td></tr>
+        <tr class="dk"><td class="no" style="font-size:11pt">O(n&sup3;)</td><td class="r">1&thinsp;000</td></tr>
+        <tr class="dk"><td class="no" style="font-size:11pt">O(2&#8319;)</td><td class="r">29</td></tr>
+        <tr class="dk"><td class="no" style="font-size:11pt">O(n!)</td><td class="r">12</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <p class="note"><b>Repare no salto:</b> trocar <tt>O(n log n)</tt> por <tt>O(n&sup2;)</tt> derruba a entrada de 39 milh&otilde;es para 31 mil. Trocar por <tt>O(n!)</tt> derruba para <b>12</b>. E se voc&ecirc; aceitar esperar mais: <tt>O(n&sup3;)</tt> com n = 1 milh&atilde;o leva 32 anos, <tt>O(2&#8319;)</tt> com n = 60 leva 37 anos, e <tt>O(n!)</tt> com n = 20 leva 77 anos. Aumentar a m&aacute;quina n&atilde;o resolve: dobrar a velocidade do computador compra <b>um</b> elemento a mais no caso exponencial.</p>
+ </div>
+ <div class="sf"><span>An&aacute;lise e Projeto de Algoritmos &middot; Complexidade de tempo</span><span>4 de 5</span></div>
+</section>
+<section class="sl f5">
+ <div class="body">
+  <div class="sh">
+    <div class="row">
+      <span class="chip">5</span>
+      <h1>Como reconhecer a complexidade olhando o c&oacute;digo</h1>
+      <span class="tag">receita e quadro de refer&ecirc;ncia</span>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card" style="flex:1.15">
+      <div class="lb" style="margin-top:0">Quatro regras de bolso</div>
+      <p style="margin-top:4pt"><b>1.</b> Um la&ccedil;o que anda pela lista uma vez: <tt>O(n)</tt>.</p>
+      <pre class="mini">for x in a:      # n voltas</pre>
+      <p style="margin-top:5pt"><b>2.</b> La&ccedil;o dentro de la&ccedil;o, os dois andando pela lista: <b>multiplica</b>, <tt>O(n&sup2;)</tt>.</p>
+      <pre class="mini">for i in range(n):
+    for j in range(n):   # n x n</pre>
+      <p style="margin-top:5pt"><b>3.</b> Cada volta corta o problema pela metade: <tt>O(log n)</tt>.</p>
+      <pre class="mini">while lo &lt; hi:
+    mid = (lo + hi) // 2   # log₂ n</pre>
+      <p style="margin-top:5pt"><b>4.</b> Corta pela metade <b>e</b> toca em todos de cada n&iacute;vel: <tt style="white-space:nowrap">O(n log n)</tt>.</p>
+      <pre class="mini">esquerda = ordena(a[:meio])
+direita  = ordena(a[meio:])
+junta(esquerda, direita)   # n por nível</pre>
+      <p class="note push" style="margin-top:6pt">Blocos em <b>sequ&ecirc;ncia se somam</b> e fica valendo o maior: <tt>O(n) + O(n&sup2;) = O(n&sup2;)</tt>. Blocos <b>aninhados se multiplicam</b>.</p>
+    </div>
+
+    <div class="card" style="flex:1.55">
+      <div class="lb" style="margin-top:0">Quadro de refer&ecirc;ncia dos algoritmos do seu TP1</div>
+      <table class="t" style="margin-top:4pt">
+        <tr>
+          <th style="width:17%">Algoritmo</th><th style="width:15%">Melhor</th><th style="width:15%">M&eacute;dio</th>
+          <th style="width:15%">Pior</th><th style="width:12%">Espa&ccedil;o</th><th>Compara&ccedil;&otilde;es medidas, n = 1&thinsp;000 aleat&oacute;ria</th>
+        </tr>
+        <tr><td>Bubble</td><td class="m">O(n)</td><td class="m">O(n&sup2;)</td><td class="m">O(n&sup2;)</td><td class="m">O(1)</td><td class="r">499&thinsp;290</td></tr>
+        <tr><td>Selection</td><td class="m">O(n&sup2;)</td><td class="m">O(n&sup2;)</td><td class="m">O(n&sup2;)</td><td class="m">O(1)</td><td class="r">499&thinsp;500</td></tr>
+        <tr><td>Insertion</td><td class="m">O(n)</td><td class="m">O(n&sup2;)</td><td class="m">O(n&sup2;)</td><td class="m">O(1)</td><td class="r">238&thinsp;487</td></tr>
+        <tr class="hi"><td>Merge</td><td class="m">O(n log n)</td><td class="m">O(n log n)</td><td class="m">O(n log n)</td><td class="m">O(n)</td><td class="r">8&thinsp;704</td></tr>
+        <tr class="hi"><td>Quick</td><td class="m">O(n log n)</td><td class="m">O(n log n)</td><td class="m">O(n&sup2;)</td><td class="m">O(log n)</td><td class="r">13&thinsp;807</td></tr>
+      </table>
+
+      <div class="lb">Tr&ecirc;s letras que voc&ecirc; precisa separar</div>
+      <table class="t" style="margin-top:3pt">
+        <tr><td class="m" style="width:13%">O(f)</td><td>cresce <b>no m&aacute;ximo</b> como f. &Eacute; um <b>teto</b>.</td>
+            <td class="s" style="width:36%">o Bubble com parada antecipada &eacute; O(n&sup2;)</td></tr>
+        <tr><td class="m">&Omega;(f)</td><td>cresce <b>no m&iacute;nimo</b> como f. &Eacute; um <b>piso</b>.</td>
+            <td class="s">e o mesmo Bubble &eacute; &Omega;(n)</td></tr>
+        <tr><td class="m">&Theta;(f)</td><td>cresce <b>exatamente</b> como f: teto e piso na mesma altura.</td>
+            <td class="s">o Merge Sort &eacute; &Theta;(n log n)</td></tr>
+      </table>
+
+      <p class="note">Dizer s&oacute; "&eacute; O(n&sup2;)" &eacute; informa&ccedil;&atilde;o incompleta. Diga sempre de qual caso voc&ecirc; est&aacute; falando: <b>"O(n&sup2;) no pior caso, O(n) no melhor"</b>.</p>
+  </div>
+ </div>
+ <div class="sf"><span>An&aacute;lise e Projeto de Algoritmos &middot; Complexidade de tempo</span><span>5 de 5</span></div>
+</section>

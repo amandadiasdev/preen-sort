@@ -1,0 +1,146 @@
+{
+ "random-n7-12": {
+  "comp_atual": 39.6,
+  "comp_variante": 30,
+  "comp_bubble": 38.5,
+  "custo_variante": 69.1,
+  "custo_insertion": 63,
+  "vitorias_variante": 91
+ },
+ "almost-n7-12": {
+  "comp_atual": 9.5,
+  "comp_variante": 9.5,
+  "comp_bubble": 16.1,
+  "custo_variante": 11.7,
+  "custo_insertion": 27.7,
+  "vitorias_variante": 500
+ },
+ "dups-n7-12": {
+  "comp_atual": 32.3,
+  "comp_variante": 25.6,
+  "comp_bubble": 35.7,
+  "custo_variante": 55,
+  "custo_insertion": 54.1,
+  "vitorias_variante": 202
+ },
+ "reverse-n7-12": {
+  "comp_atual": 75.6,
+  "comp_variante": 51.5,
+  "comp_bubble": 42,
+  "custo_variante": 135.6,
+  "custo_insertion": 101.1,
+  "vitorias_variante": 0
+ },
+ "sorted-n7-12": {
+  "comp_atual": 8.5,
+  "comp_variante": 8.5,
+  "comp_bubble": 8.5,
+  "custo_variante": 8.5,
+  "custo_insertion": 25.6,
+  "vitorias_variante": 500
+ },
+ "saw-n7-12": {
+  "comp_atual": 29.5,
+  "comp_variante": 24.3,
+  "comp_bubble": 36.8,
+  "custo_variante": 49.4,
+  "custo_insertion": 50.7,
+  "vitorias_variante": 169
+ },
+ "organ-n7-12": {
+  "comp_atual": 38.5,
+  "comp_variante": 29.8,
+  "comp_bubble": 42,
+  "custo_variante": 67.3,
+  "custo_insertion": 63.1,
+  "vitorias_variante": 0
+ },
+ "lastmin-n7-12": {
+  "comp_atual": 20.1,
+  "comp_variante": 16.1,
+  "comp_bubble": 42,
+  "custo_variante": 33.1,
+  "custo_insertion": 41.6,
+  "vitorias_variante": 500
+ },
+ "equal-n7-12": {
+  "comp_atual": 8.5,
+  "comp_variante": 8.5,
+  "comp_bubble": 8.5,
+  "custo_variante": 8.5,
+  "custo_insertion": 25.6,
+  "vitorias_variante": 500
+ },
+ "random-n20-40": {
+  "comp_atual": 444.8,
+  "comp_variante": 269.5,
+  "comp_bubble": 438.8,
+  "custo_variante": 713.8,
+  "custo_insertion": 528.8,
+  "vitorias_variante": 0
+ },
+ "almost-n20-40": {
+  "comp_atual": 33.1,
+  "comp_variante": 33,
+  "comp_bubble": 63.3,
+  "custo_variante": 41,
+  "custo_insertion": 95,
+  "vitorias_variante": 500
+ },
+ "dups-n20-40": {
+  "comp_atual": 412.5,
+  "comp_variante": 252.3,
+  "comp_bubble": 432.6,
+  "custo_variante": 661.5,
+  "custo_insertion": 494.5,
+  "vitorias_variante": 0
+ },
+ "reverse-n20-40": {
+  "comp_atual": 880.3,
+  "comp_variante": 494.9,
+  "comp_bubble": 454.7,
+  "custo_variante": 1404.3,
+  "custo_insertion": 967.4,
+  "vitorias_variante": 0
+ },
+ "sorted-n20-40": {
+  "comp_atual": 29,
+  "comp_variante": 29,
+  "comp_bubble": 29,
+  "custo_variante": 29,
+  "custo_insertion": 87.1,
+  "vitorias_variante": 500
+ },
+ "saw-n20-40": {
+  "comp_atual": 315.4,
+  "comp_variante": 192.6,
+  "comp_bubble": 417.6,
+  "custo_variante": 492.4,
+  "custo_insertion": 387,
+  "vitorias_variante": 0
+ },
+ "organ-n20-40": {
+  "comp_atual": 440.9,
+  "comp_variante": 261.8,
+  "comp_bubble": 454.7,
+  "custo_variante": 701.7,
+  "custo_insertion": 527,
+  "vitorias_variante": 0
+ },
+ "lastmin-n20-40": {
+  "comp_atual": 71.4,
+  "comp_variante": 57.1,
+  "comp_bubble": 454.7,
+  "custo_variante": 115.2,
+  "custo_insertion": 144.2,
+  "vitorias_variante": 500
+ },
+ "equal-n20-40": {
+  "comp_atual": 29,
+  "comp_variante": 29,
+  "comp_bubble": 29,
+  "custo_variante": 29,
+  "custo_insertion": 87.1,
+  "vitorias_variante": 500
+ }
+}

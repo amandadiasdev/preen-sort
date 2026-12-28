@@ -1,0 +1,80 @@
+{
+  "cenario": "Quase ordenado",
+  "vetor_inicial": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    5,
+    7
+  ],
+  "vetor_final": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "ordenado": true,
+  "comparacoes": 7,
+  "movimentacoes": 2,
+  "custo_total": 9,
+  "regras": {
+    "comparar": "1 comparação",
+    "trocar": "2 movimentações",
+    "mover": "distância + 2 movimentações"
+  },
+  "operacoes": [
+    {
+      "n": 1,
+      "op": "cmp",
+      "i": 0,
+      "j": 1
+    },
+    {
+      "n": 2,
+      "op": "cmp",
+      "i": 5,
+      "j": 6
+    },
+    {
+      "n": 3,
+      "op": "cmp",
+      "i": 1,
+      "j": 2
+    },
+    {
+      "n": 4,
+      "op": "cmp",
+      "i": 5,
+      "j": 4
+    },
+    {
+      "n": 5,
+      "op": "swap",
+      "i": 4,
+      "j": 5
+    },
+    {
+      "n": 6,
+      "op": "cmp",
+      "i": 5,
+      "j": 6
+    },
+    {
+      "n": 7,
+      "op": "cmp",
+      "i": 2,
+      "j": 3
+    },
+    {
+      "n": 8,
+      "op": "cmp",
+      "i": 3,
+      "j": 4
+    }
+  ]
+}

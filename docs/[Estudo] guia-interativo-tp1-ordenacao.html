@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Guia de estudo do Trabalho Prático 1: algoritmos de ordenação, simulações, análise de complexidade, autoria, testes e entrega.">
+  <title>Ordenação | Guia de estudo do TP1</title>
+  <style>
+    :root{color-scheme:light;--paper:#f4f6fa;--surface:#fff;--ink:#182338;--muted:#526078;--line:#dce2ec;--blue:#244dd5;--blue-light:#eef2ff;--navy:#142139;--mint:#08674e;--mint-light:#e6f5ed;--amber:#a34b06;--amber-light:#fff3df;--red:#a62c39;--radius:14px;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.65}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}button,input,select{font:inherit}button,a,input,select,summary{-webkit-tap-highlight-color:transparent}a{color:var(--blue);text-underline-offset:3px}button{cursor:pointer}button:disabled{opacity:.43;cursor:default}button,input,select{border:1px solid var(--line);border-radius:8px}button{background:white;color:var(--ink);padding:9px 15px;line-height:1.4;font-weight:600}button:hover:not(:disabled){background:var(--blue-light);border-color:#b4c3f4}.primary{background:var(--blue);border-color:var(--blue);color:white}.primary:hover:not(:disabled){background:#193daf;color:white}.quiet{background:transparent}input,select{padding:9px 11px;max-width:100%;background:white;color:var(--ink)}input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--blue)}input[type=range]{padding:0}label{display:block;font-weight:550}label small{font-weight:400}:focus-visible{outline:3px solid #d78b12;outline-offset:4px}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(1.8rem,3.3vw,2.6rem);line-height:1.18;letter-spacing:-.045em;margin-bottom:18px;font-weight:740}h2{font-size:1.4rem;line-height:1.3;letter-spacing:-.02em;margin-bottom:14px}h3{font-size:1.08rem;line-height:1.4;margin-bottom:10px}p{margin-bottom:16px}p:last-child{margin-bottom:0}small,.small{font-size:.875rem}.muted{color:var(--muted)}strong{font-weight:680}.eyebrow{font-size:.75rem;letter-spacing:.13em;text-transform:uppercase;font-weight:750;color:var(--blue);margin-bottom:13px}.lead{font-size:1.08rem;max-width:780px;color:var(--muted)}[hidden]{display:none!important}.skip{position:fixed;top:-100px;left:12px;background:white;padding:12px;z-index:20}.skip:focus{top:12px}
+    .sidebar{width:245px;background:var(--navy);color:#d3dbee;position:fixed;inset:0 auto 0 0;padding:34px 22px;display:flex;flex-direction:column;z-index:5}.brand{display:flex;gap:12px;align-items:center;margin-bottom:42px;color:white}.brand-mark{height:35px;display:flex;align-items:end;gap:4px}.brand-mark i{width:5px;background:#8fa7ff;border-radius:2px;display:block}.brand-mark i:nth-child(1){height:13px}.brand-mark i:nth-child(2){height:24px}.brand-mark i:nth-child(3){height:19px}.brand-mark i:nth-child(4){height:33px}.brand-title{font-size:1.25rem;font-weight:750;letter-spacing:-.025em}.brand small{display:block;color:#adbad4;font-size:.75rem}.nav-label{color:#9cacc9;font-size:.75rem;letter-spacing:.12em;margin:0 11px 12px;text-transform:uppercase}.nav{display:flex;flex-direction:column;gap:6px}.nav a{color:#c7d3e9;text-decoration:none;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:9px;font-size:.9rem;line-height:1.4}.nav a span{font-size:.75rem;color:#91a2c0;min-width:18px;font-variant-numeric:tabular-nums}.nav a:hover{background:#213454}.nav a[aria-current=page]{background:#2b4380;color:white}.nav a[aria-current=page] span{color:#c5d3ff}.sidebar-note{margin-top:auto;padding:24px 10px 0;font-size:.8rem;color:#adbad4;line-height:1.6}.sidebar-note b{color:#dce5f6}.main{margin-left:245px;padding:38px 44px 80px;max-width:1530px}.topline{display:flex;gap:16px;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:34px;color:var(--muted);font-size:.8rem}.topline span:last-child{white-space:nowrap}.view{animation:appear .18s ease-out}.view>header{margin-bottom:27px}.section{margin-top:30px}.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;min-width:0}.card.blue{border-color:#cdd7ff;background:var(--blue-light)}.grid{display:grid;gap:20px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.split{grid-template-columns:1.25fr 1fr}.callout{border-left:4px solid var(--blue);background:var(--blue-light);padding:18px 22px;border-radius:0 10px 10px 0;margin:20px 0}.callout.warm{background:var(--amber-light);border-color:var(--amber)}.callout.good{background:var(--mint-light);border-color:var(--mint)}.pill{display:inline-block;border-radius:5px;background:var(--blue-light);color:var(--blue);font-size:.75rem;font-weight:700;padding:3px 8px;margin-bottom:12px}.pill.gray{background:#eef1f5;color:var(--muted)}.step-list{list-style:none;margin:0;padding:0;counter-reset:steps}.step-list li{position:relative;padding:0 0 22px 42px;counter-increment:steps}.step-list li:last-child{padding-bottom:0}.step-list li:before{content:counter(steps);position:absolute;left:0;top:0;background:var(--blue-light);color:var(--blue);width:27px;height:27px;display:grid;place-items:center;border-radius:50%;font-size:.85rem;font-weight:700}.step-list p{font-size:.9rem;color:var(--muted);margin:4px 0 0}.rubric-row{display:flex;justify-content:space-between;gap:20px;font-size:.9rem;margin-bottom:5px}.rubric-meter{height:6px;background:#edf0f7;margin-bottom:18px;border-radius:3px}.rubric-meter i{height:100%;display:block;background:var(--blue);border-radius:3px}.rule-list{padding-left:20px;margin:0}.rule-list li{padding:4px 0}.rule-list li+li{margin-top:5px}.page-next{margin-top:34px;display:flex;justify-content:flex-end}.page-next a{display:inline-block;background:var(--blue);color:white;border-radius:9px;padding:11px 18px;text-decoration:none;font-size:.9rem;font-weight:650}.source-note{font-size:.8rem;color:var(--muted);margin-top:18px}.source-note a{color:inherit}.mini{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:16px 0}.chip{padding:8px 13px;border:1px solid #c4cde0;background:white;border-radius:7px;font-variant-numeric:tabular-nums}.chip.active{background:var(--blue-light);border-color:var(--blue)}.chip small{display:block;color:var(--muted);font-size:.7rem;line-height:1.3}.chip.a{border-bottom:4px solid var(--blue)}.chip.b{border-bottom:4px solid var(--amber)}.arrow{color:var(--muted)}details{border:1px solid var(--line);border-radius:10px;padding:15px 18px;background:white}details+details{margin-top:12px}summary{cursor:pointer;font-weight:650;line-height:1.5}details[open] summary{margin-bottom:15px}details p,details li{font-size:.95rem}.formula{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.02em;white-space:nowrap}.big-formula{font-size:1.5rem;margin:12px 0;color:var(--blue)}pre{background:#17243a;color:#edf2ff;padding:18px;border-radius:10px;overflow:auto;font-size:.85rem;line-height:1.8;tab-size:4;margin:12px 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em}p code,li code,td code{background:#edf0f6;color:#21375f;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere}.formula-card{border-top:3px solid var(--blue)}.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.row.between{justify-content:space-between}.row label{font-size:.875rem}.growth-row{display:grid;grid-template-columns:90px 1fr 105px;gap:15px;align-items:center;margin-top:16px}.growth-track{background:#eef1f7;height:12px;border-radius:6px;overflow:hidden}.growth-fill{height:100%;background:var(--blue);border-radius:6px}.growth-row:nth-of-type(3) .growth-fill{background:var(--mint)}.growth-row:nth-of-type(4) .growth-fill{background:var(--amber)}.growth-number{text-align:right;font-variant-numeric:tabular-nums;font-weight:650}.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:end}.control{flex:1;min-width:155px}.control select,.control input:not([type=range]){width:100%}.control label{font-size:.8rem;margin-bottom:5px;color:var(--muted)}.sim-card{padding:22px}.sim-heading{display:flex;align-items:start;justify-content:space-between;gap:15px;margin:24px 0 6px}.sim-heading h2{margin-bottom:3px}.counters{display:flex;gap:23px;flex-wrap:wrap;text-align:right}.counter b{display:block;font-size:1.4rem;line-height:1.1;font-variant-numeric:tabular-nums}.counter span{font-size:.75rem;color:var(--muted)}.bars{display:flex;align-items:end;gap:7px;min-height:240px;padding:20px 8px 0;border-bottom:1px solid #b3bfd5;background:repeating-linear-gradient(to top,transparent 0,transparent 49px,#eef1f7 49px,#eef1f7 50px);position:relative}.bar-slot{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:end;align-items:center;position:relative;height:220px}.bar{width:100%;max-width:70px;border-radius:5px 5px 0 0;background:#9cb1ed;display:flex;justify-content:center;align-items:start;padding-top:6px;min-height:29px;transition:height .18s ease,background .15s;position:relative}.bar-label{font-size:.8rem;font-weight:750;color:#182c5b;background:#ffffffc9;padding:0 3px;border-radius:3px;line-height:1.5;white-space:nowrap}.bar.active{background:#f4b657}.bar.fixed{background:#67b99b}.bar.pivot{background:#9172d5}.bar.hole{border:2px dashed #91a0b8;background:#f4f6fa}.bar-index{font-size:.7rem;color:var(--muted);position:absolute;bottom:-24px}.empty-bars{margin:auto;text-align:center;color:var(--muted);padding:30px}.legend{display:flex;gap:16px;flex-wrap:wrap;margin:34px 0 15px;font-size:.75rem;color:var(--muted)}.legend span{display:flex;align-items:center;gap:6px}.legend i{height:9px;width:9px;background:#9cb1ed;border-radius:2px}.legend i.orange{background:#e7a342}.legend i.green{background:#48a081}.legend i.purple{background:#9172d5}.sim-message{min-height:66px;background:#f1f4fa;border-radius:8px;padding:11px 15px;font-size:.9rem}.sim-aux{font-size:.8rem;min-height:34px;color:var(--muted);padding:8px 0;overflow-wrap:anywhere}.playback{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.playback .speed{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--muted)}.playback .speed select{padding:6px}.timeline{display:flex;align-items:center;gap:13px;margin-top:15px}.timeline input{width:100%}.timeline output{min-width:90px;text-align:right;font-size:.8rem;font-variant-numeric:tabular-nums}.error{color:var(--red);font-size:.875rem;padding-top:8px}.lab-bottom{margin-top:20px}.pseudocode{counter-reset:code;list-style:none;padding:10px 0;margin:14px 0 0;background:#17243a;color:#ebf0fa;border-radius:10px;overflow:auto;font: .8rem/1.9 ui-monospace,SFMono-Regular,Consolas,monospace}.pseudocode li{padding:4px 13px;white-space:pre;counter-increment:code}.pseudocode li:before{content:counter(code);color:#9aacca;margin-right:14px}.pseudocode li.current{background:#344d81;color:#fff}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:white}table{border-collapse:collapse;width:100%;font-size:.84rem}th,td{padding:15px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef2f8;font-weight:700;color:#334660}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#f8faff}td:first-child{font-weight:650;min-width:125px}th .small{font-weight:400}td .small{display:block;color:var(--muted);font-weight:400;font-size:.75rem}.yes{color:var(--mint)}.no{color:var(--amber)}.table-filter{margin-bottom:14px}.table-filter button[aria-pressed=true]{background:var(--navy);color:white;border-color:var(--navy)}.compare-results{display:grid;gap:13px;margin-top:20px}.op-row{display:grid;grid-template-columns:108px 1fr 90px 95px;gap:12px;align-items:center;font-size:.85rem}.op-bar{height:9px;background:var(--blue);border-radius:4px;min-width:0}.op-value{font-variant-numeric:tabular-nums;text-align:right}.op-header{color:var(--muted);font-size:.73rem}.check-item{display:flex;gap:13px;align-items:start;padding:13px 0;font-size:.94rem;border-bottom:1px solid var(--line);font-weight:400}.check-item:last-child{border:0}.check-item input{margin:6px 0 0;width:18px;height:18px;flex-shrink:0}.check-item:has(input:checked) span{color:var(--muted)}progress{width:100%;height:10px;accent-color:var(--blue)}.quiz-question{border:0;margin:0;padding:0}.quiz-question legend{font-weight:650;font-size:1.04rem;margin-bottom:17px}.quiz-option{display:flex;align-items:start;gap:10px;font-weight:400;font-size:.94rem;padding:12px;background:white;border:1px solid var(--line);border-radius:8px;margin-bottom:9px;cursor:pointer}.quiz-option:has(input:checked){border-color:var(--blue);background:var(--blue-light)}.quiz-option input{margin-top:6px}.quiz-feedback{padding:14px 17px;border-radius:8px;margin-top:16px;background:var(--blue-light);font-size:.94rem}.quiz-feedback.correct{background:var(--mint-light);color:#134d3e}.quiz-feedback.incorrect{background:var(--amber-light);color:#704116}.resource{display:block;padding:11px 0;overflow-wrap:anywhere}.resource small{display:block;color:var(--muted)}.inline-source{font-size:.75rem;color:var(--muted)}.tag-label{font-size:.75rem;color:var(--muted);font-weight:500}.invariant-step{padding:16px 0;border-bottom:1px solid var(--line)}.invariant-step:last-child{border:0}.invariant-step b{color:var(--blue);display:block;margin-bottom:6px}.numerical{font-variant-numeric:tabular-nums}.back-link{font-size:.9rem}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @keyframes appear{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}
+    @media(min-width:1550px){.main{margin-left:calc(245px + (100vw - 1550px)/2)}}
+    @media(max-width:1150px){.sidebar{width:218px;padding:28px 16px}.main{margin-left:218px;padding:30px 28px 60px}.three{grid-template-columns:1fr}.split{grid-template-columns:1fr}.op-row{grid-template-columns:95px 1fr 65px 70px;gap:8px}}
+    @media(max-width:800px){.sidebar{position:static;width:auto;padding:17px 18px 12px}.brand{margin-bottom:17px}.brand-mark{height:30px}.brand-title{font-size:1.15rem}.brand small{display:inline;margin-left:8px}.nav-label,.sidebar-note{display:none}.nav{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}.nav a{white-space:nowrap;padding:9px 12px;font-size:.85rem}.nav a span{display:none}.main{margin-left:0;padding:23px 22px 50px}.topline{margin-bottom:25px}.two{grid-template-columns:1fr}.card{padding:20px}.sim-card{padding:18px}.sim-heading{flex-direction:column}.counters{text-align:left}.lab-bottom{gap:16px}.playback .speed{margin-left:0}.bars{gap:5px}.bar-label{font-size:.73rem}.table-wrap table{min-width:840px}.topline span:last-child{display:none}}
+    @media(max-width:420px){.main{padding:20px 15px 45px}.brand small{display:block;margin-left:0}.card{padding:17px}.playback button{font-size:.8rem;padding:10px 11px}.control{min-width:130px}.growth-row{grid-template-columns:74px 1fr 84px;gap:9px}.op-row{grid-template-columns:88px 1fr 48px 53px;gap:6px;font-size:.78rem}.op-header{font-size:.66rem}.bar-label{font-size:.65rem;padding:0 1px}.bars{padding-left:0;padding-right:0;gap:3px}.legend{gap:10px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+    @media print{.sidebar,.topline,.page-next,.playback,.timeline,.controls,.table-filter,.skip{display:none!important}.main{margin:0;padding:0;max-width:none}.view[hidden]{display:block!important}.view{break-before:page}.view:first-child{break-before:auto}.card,details{break-inside:avoid;box-shadow:none}.card{padding:16px}.two,.three,.split{grid-template-columns:1fr}.table-wrap{overflow:visible}.table-wrap table{min-width:0;font-size:9pt}body{background:white;font-size:11pt}a{color:inherit}h1{font-size:26pt}}
+  </style>
+</head>
+<body>
+<a class="skip" href="#main-content">Pular para o conteúdo</a>
+<aside class="sidebar" aria-label="Navegação do guia">
+  <div class="brand"><div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><div class="brand-title">Ordenação</div><small>Caderno de estudo · TP1</small></div></div>
+  <p class="nav-label">Seu percurso</p>
+  <nav class="nav">
+    <a href="#trabalho" aria-current="page"><span>01</span> Entenda o trabalho</a>
+    <a href="#fundamentos"><span>02</span> Fundamentos</a>
+    <a href="#laboratorio"><span>03</span> Laboratório</a>
+    <a href="#comparacao"><span>04</span> Compare os métodos</a>
+    <a href="#autoria"><span>05</span> Sua ideia e a prova</a>
+    <a href="#entrega"><span>06</span> Testes e entrega</a>
+    <a href="#revisao"><span>07</span> Confira o que aprendeu</a>
+  </nav>
+  <div class="sidebar-note"><b>Aprenda para conseguir explicar.</b><br>Baseado no enunciado, no pacote de códigos e na mensagem do professor.<br><br>Conteúdo e interações disponíveis sem internet. Os links de referência abrem fontes externas.</div>
+</aside>
+<main class="main" id="main-content" tabindex="-1">
+  <div class="topline"><span>ANÁLISE E PROJETO DE ALGORITMOS</span><span>Guia de estudo · 06 set. 2026</span></div>
+  <noscript><div class="callout warm">Ative o JavaScript do navegador para usar as animações e navegar entre as seções deste guia.</div></noscript>
+
+  <section class="view" id="trabalho" aria-labelledby="title-trabalho">
+    <header><div class="eyebrow">01 / O que é esperado</div><h1 id="title-trabalho" tabindex="-1">Uma ideia que você consiga<br>explicar, analisar e validar.</h1><p class="lead">No Trabalho Prático 1 (TP1), você deve desenvolver uma ordenação autoral ou uma adaptação substancial de um método conhecido. Entender os clássicos ajuda a reconhecer o que sua proposta tem de diferente.</p></header>
+    <div class="grid split">
+      <div class="card"><span class="pill">O percurso do trabalho</span><ol class="step-list"><li><strong>Conceber o mecanismo</strong><p>Descreva como os elementos mudam de posição e o que cada etapa resolve. Se houver inspiração, identifique a técnica de origem.</p></li><li><strong>Explicar por que funciona</strong><p>Escreva o pseudocódigo, mostre um exemplo e justifique a ordenação por invariantes: afirmações que continuam verdadeiras durante a execução.</p></li><li><strong>Deduzir os custos</strong><p>Analise tempo no melhor, médio e pior caso, memória extra, estabilidade e operação no próprio vetor.</p></li><li><strong>Implementar e comparar</strong><p>Execute os testes exigidos, meça tempo e operações e compare sua proposta com pelo menos dois métodos clássicos.</p></li></ol></div>
+      <div class="card"><span class="pill gray">Critérios do enunciado</span><h2>Onde está o peso da nota</h2><div id="rubric"></div><p class="small muted">O TP1 vale 1,0 ponto na nota final. Os percentuais acima dividem a avaliação deste trabalho.</p></div>
+    </div>
+    <div class="callout"><strong>A velocidade bruta não é o foco principal.</strong> Uma solução quadrática, cujo trabalho cresce aproximadamente com n², pode atender bem à proposta se tiver concepção justificada, análise correta e validação rigorosa. A autoria continua sendo exigida.</div>
+    <div class="grid two section">
+      <article class="card"><h2>O que entregar</h2><p><strong>Relatório aprofundado em PDF ou slides em PDF, junto do código-fonte executável e da suíte de testes.</strong> PDF significa <em>Portable Document Format</em>, formato de documento portátil.</p><p class="small muted">A página do enunciado também cita Markdown, formato de texto com marcações. A mensagem do professor especifica PDF para as duas opções; siga essa orientação para preparar a entrega.</p></article>
+      <article class="card"><h2>Apresentações no semestre</h2><p>Cada aluno precisa apresentar oralmente pelo menos <strong>1 dos 3 trabalhos práticos</strong>. Apresentar pelo menos 2 dos 3 é condição para concorrer ao ponto extra de Participação (P).</p><p class="small muted">Essa regra se refere ao conjunto do semestre. O PDF consultado não informa um prazo de entrega do TP1.</p></article>
+    </div>
+    <details class="section"><summary>Quais situações levam à nota zero?</summary><ul class="rule-list"><li>Apresentar um método conhecido ou uma mudança cosmética como autoral, ou copiar fontes sem declarar.</li><li>Entregar código gerado integralmente por inteligência artificial (IA) sem contribuição substantiva do aluno.</li><li>Falhar na ordenação em um dos cenários obrigatórios.</li><li>Não conseguir explicar e defender a solução, seus invariantes ou sua complexidade.</li><li>Omitir a declaração obrigatória de autoria e uso de IA.</li><li>Não entregar código executável ou impedir a reprodução dos experimentos por dependências ausentes.</li></ul></details>
+    <p class="source-note">Requisitos: enunciado, páginas 1 a 4, e mensagem do professor fornecida na conversa. <a href="https://moodle.unipampa.edu.br/moodle/mod/page/view.php?id=806320" target="_blank" rel="noopener">Abrir enunciado no Moodle</a>.</p>
+    <div class="page-next"><a href="#fundamentos">Entender os fundamentos →</a></div>
+  </section>
+
+  <section class="view" id="fundamentos" hidden aria-labelledby="title-fundamentos">
+    <header><div class="eyebrow">02 / Antes dos algoritmos</div><h1 id="title-fundamentos" tabindex="-1">As ideias que sustentam a análise.</h1><p class="lead">Um vetor é uma sequência de posições com valores. Ordenar é reorganizar esses valores segundo uma regra, por exemplo, do menor para o maior.</p></header>
+    <div class="card"><div class="row between"><h2>Ordenar também é preservar os elementos</h2><span class="pill gray">n = quantidade de elementos</span></div><div class="mini"><span class="chip">4</span><span class="chip">2</span><span class="chip">2</span><span class="arrow">→</span><span class="chip active">2</span><span class="chip active">2</span><span class="chip active">4</span></div><p>O resultado deve estar em ordem e conter exatamente os mesmos valores, com as mesmas quantidades. Produzir <code>[2, 4]</code> perderia uma repetição, mesmo que a saída parecesse ordenada.</p></div>
+    <div class="grid two section">
+      <article class="card"><h2>Comparações e movimentações</h2><p>Uma <strong>comparação</strong> verifica a relação entre duas chaves, os valores usados para decidir a ordem: <code>7 &gt; 3</code>.</p><p>Uma <strong>movimentação</strong> transfere um elemento para uma posição ou armazenamento temporário, conforme a regra de contagem escolhida. Uma troca pode contar como duas escritas no vetor ou três atribuições, incluindo uma variável temporária.</p><p class="small muted">Escolha uma convenção, explique-a e mantenha-a na comparação. Os testes de índices dos laços são diferentes das comparações entre valores.</p></article>
+      <article class="card"><h2>Tempo e memória</h2><p><strong>Tempo</strong> considera o trabalho realizado quando a entrada cresce. <strong>Espaço auxiliar</strong> é a memória usada além da entrada.</p><p><em>In-place</em> significa operar no próprio vetor. Pelo critério estrito usado aqui, a memória auxiliar deve ser O(1), isto é, não crescer com n. Chamadas recursivas também usam memória.</p><p class="small muted">Alterar a lista recebida não garante O(1): uma função pode modificá-la e ainda criar um vetor auxiliar inteiro.</p></article>
+    </div>
+    <article class="card section"><div class="row between"><div><span class="pill">Experimente</span><h2>Estabilidade: o que acontece nos empates?</h2></div><button id="stability-toggle" aria-pressed="false">Mostrar uma ordem instável</button></div><p>Considere registros ordenados pela nota. Ana e Bia têm a mesma nota, e Ana aparece primeiro na entrada.</p><div class="mini" aria-label="Entrada: Ana nota 7, Caio nota 5, Bia nota 7"><span class="chip a">Ana · 7<small>primeira entre as notas 7</small></span><span class="chip">Caio · 5</span><span class="chip b">Bia · 7<small>segunda entre as notas 7</small></span></div><p class="tag-label">Depois da ordenação por nota</p><div id="stability-output" class="mini" aria-live="polite"></div><p id="stability-explanation" class="small"></p><p class="small muted">A estabilidade preserva a ordem relativa dos registros com chaves iguais. Para números sem identificação, essa diferença fica invisível. Teste com pares como (nota, nome) quando quiser verificá-la.</p></article>
+    <div class="section"><h2>Melhor, médio e pior caso</h2><div class="grid three"><article class="card"><h3>Melhor caso</h3><p>A entrada de tamanho n que dá menos trabalho àquela implementação. No Insertion Sort usual, uma lista já ordenada exige apenas a passagem pelos elementos.</p></article><article class="card"><h3>Caso médio</h3><p>O custo esperado sob uma hipótese sobre as entradas, por exemplo, todas as permutações de valores distintos com a mesma chance. Essa hipótese precisa aparecer na análise.</p></article><article class="card"><h3>Pior caso</h3><p>A entrada de tamanho n que provoca o maior custo. Uma lista invertida é um teste de estresse; ser o pior caso depende do mecanismo do algoritmo.</p></article></div></div>
+    <div class="callout warm"><strong>O, Ω e Θ não são nomes dos três casos.</strong> Primeiro escolha qual custo está analisando, como T<sub>pior</sub>(n). Depois use uma notação para expressar um limite desse custo. A associação resumida entre casos e símbolos no enunciado não deve ser lida como uma definição.</div>
+    <div class="grid three"><article class="card formula-card"><h3>O, chamado “O grande”</h3><p>É um limite superior de crescimento. A partir de um tamanho suficientemente grande, o custo fica abaixo de uma constante vezes a função escolhida.</p><div class="big-formula formula">T(n) ∈ O(n²)</div></article><article class="card formula-card"><h3>Ω, chamado “ômega”</h3><p>É um limite inferior. A partir de certo tamanho, o custo fica acima de uma constante positiva vezes a função escolhida.</p><div class="big-formula formula">T(n) ∈ Ω(n²)</div></article><article class="card formula-card"><h3>Θ, chamado “teta”</h3><p>Combina os dois limites para a mesma função: descreve a ordem de crescimento de forma justa, desconsiderando constantes.</p><div class="big-formula formula">T(n) ∈ Θ(n²)</div></article></div>
+    <details class="section"><summary>Um exemplo sem pular a conta: 3n² + 2n + 1</summary><p>Para n ≥ 1, temos <span class="formula">3n² ≤ 3n² + 2n + 1 ≤ 6n²</span>. O custo está entre dois múltiplos de n², então é Θ(n²).</p><p>Também é O(n³), mas esse limite é menos preciso. Já Θ(n²) informa que os limites superior e inferior têm a mesma ordem. No Insertion Sort usual, podemos escrever T<sub>melhor</sub>(n) ∈ Θ(n) e T<sub>pior</sub>(n) ∈ Θ(n²).</p></details>
+    <article class="card section"><span class="pill">Crescimento, não cronômetro</span><div class="row between"><h2>O que muda quando n cresce?</h2><label>n = <output id="growth-n">16</output> <input id="growth-input" type="range" min="1" max="10" value="4" aria-label="Tamanho da entrada em potências de dois"></label></div><p class="small muted">Modelos teóricos com constante 1. Os valores abaixo não são tempos nem contagens medidas de um algoritmo.</p><div class="growth-row"><span class="formula">n</span><div class="growth-track"><div class="growth-fill" id="growth-linear-bar"></div></div><output class="growth-number" id="growth-linear"></output></div><div class="growth-row"><span class="formula">n log₂ n</span><div class="growth-track"><div class="growth-fill" id="growth-log-bar"></div></div><output class="growth-number" id="growth-log"></output></div><div class="growth-row"><span class="formula">n²</span><div class="growth-track"><div class="growth-fill" id="growth-square-bar"></div></div><output class="growth-number" id="growth-square"></output></div><p class="small muted" style="margin-top:20px">log₂ n conta quantas divisões por 2 levam de n a 1. Para 8: 8 → 4 → 2 → 1, são 3 divisões. Se n dobra, n² quadruplica; n log₂ n cresce um pouco mais que o dobro.</p></article>
+    <div class="page-next"><a href="#laboratorio">Ver os algoritmos em ação →</a></div>
+  </section>
+
+  <section class="view" id="laboratorio" hidden aria-labelledby="title-laboratorio">
+    <header><div class="eyebrow">03 / Laboratório de ordenação</div><h1 id="title-laboratorio" tabindex="-1">Acompanhe uma decisão por vez.</h1><p class="lead">Escolha um método e uma entrada. Antes de avançar, tente prever o próximo passo. As posições do vetor começam em zero.</p></header>
+    <div class="card sim-card"><div class="controls"><div class="control"><label for="algorithm">Algoritmo</label><select id="algorithm"><option value="insertion">Insertion Sort · inserção</option><option value="bubble">Bubble Sort · bolha</option><option value="selection">Selection Sort · seleção</option><option value="merge">Merge Sort · intercalação</option><option value="quick">Quick Sort · particionamento</option><option value="heap">Heap Sort · heap máximo</option></select></div><div class="control"><label for="dataset">Tipo de entrada</label><select id="dataset"><option value="random">Misturada</option><option value="sorted">Já ordenada</option><option value="reverse">Invertida</option><option value="nearly">Quase ordenada</option><option value="duplicates">Com repetidos</option><option value="equal">Todos iguais</option><option value="empty">Vazia</option><option value="single">Um elemento</option></select></div><div class="control" style="flex:1.6"><label for="custom-input">Seus valores, separados por vírgula</label><input id="custom-input" value="7, 3, 8, 2, 6, 1, 5, 4" autocomplete="off" spellcheck="false" aria-describedby="input-help input-error"></div><button id="apply-input">Usar valores</button></div><p class="small muted" id="input-help" style="margin:10px 0 0">Até 16 valores entre -99 e 99. Para decimais, use ponto. Campo vazio representa [].</p><p class="error" id="input-error" role="alert" hidden></p>
+      <div class="sim-heading"><div><h2 id="sim-title">Insertion Sort</h2><p id="sim-variant" class="small muted"></p></div><div class="counters"><div class="counter"><b id="comparison-count">0</b><span>comparações</span></div><div class="counter"><b id="movement-count">0</b><span>movimentações</span></div></div></div>
+      <div style="overflow-x:auto;padding-bottom:25px" tabindex="0" aria-label="Visualização do vetor; role horizontalmente se necessário"><div id="bars" class="bars" role="img" aria-label="Vetor inicial"></div></div><div class="legend" style="margin-top:12px"><span><i></i>Em análise</span><span><i class="orange"></i>Participa do passo</span><span><i class="green"></i>Posição definitiva</span><span><i class="purple"></i>Pivô</span></div><div id="sim-message" class="sim-message" aria-live="polite" aria-atomic="true"></div><div id="sim-aux" class="sim-aux"></div>
+      <div class="playback"><button id="restart" title="Voltar ao estado inicial">↺ Reiniciar</button><button id="previous">← Voltar</button><button class="primary" id="play" aria-pressed="false">▶ Reproduzir</button><button id="next">Avançar →</button><label class="speed" for="speed">Ritmo<select id="speed"><option value="1100">Devagar</option><option value="650" selected>Normal</option><option value="260">Rápido</option></select></label></div><div class="timeline"><input id="timeline" type="range" min="0" max="1" value="0" aria-label="Etapa da execução"><output id="step-count">0 / 0</output></div>
+    </div>
+    <div class="grid two lab-bottom"><article class="card"><span class="pill">A ideia</span><h2 id="idea-title"></h2><p id="idea-text"></p><h3>O que observar</h3><p id="idea-observe"></p><h3>Por que o processo avança</h3><p id="idea-invariant"></p><a id="idea-source" class="inline-source" target="_blank" rel="noopener"></a></article><article class="card"><span class="pill gray">Pseudocódigo resumido</span><p class="small muted">Pseudocódigo descreve os passos sem depender de uma linguagem. Aqui, os comandos estão em inglês; a explicação do passo aparece acima, em português.</p><ol id="pseudocode" class="pseudocode"></ol><p id="idea-cost" class="small" style="margin-top:16px"></p></article></div>
+    <details class="section"><summary>Como interpretar a animação e os contadores</summary><p>Cada quadro mostra uma decisão, escrita ou mudança de etapa. A altura das barras é normalizada entre o menor e o maior valor da entrada; os números escritos nas barras são os valores reais.</p><p>Contamos uma comparação por teste entre valores e uma movimentação por gravação de elemento no vetor principal ou auxiliar. Uma troca entre posições diferentes conta duas movimentações. Guardar a chave ou o pivô em uma variável não entra. A cópia inicial da entrada e o armazenamento dos quadros da animação também ficam fora da contagem.</p><p>No Merge Sort, as cópias para os vetores auxiliares e as escritas de volta são contadas. Durante a intercalação, o vetor principal pode mostrar repetições temporárias: os elementos originais continuam nos auxiliares. No Insertion Sort, o espaço tracejado mostra a posição livre enquanto a chave fica guardada.</p><p>Essas são implementações didáticas. O Quick Sort aqui usa o último elemento como pivô e partição de Lomuto, que separa valores menores ou iguais do restante. O pacote usa mediana de três e varredura em duas direções. Por isso, o mesmo vetor pode provocar comportamentos diferentes. As convenções de movimentação também diferem em partes do pacote.</p><p>A duração da animação foi escolhida para leitura. Ela não mede o desempenho do algoritmo. O custo de memória da interface também não representa o espaço auxiliar do método estudado.</p></details>
+    <div class="page-next"><a href="#comparacao">Comparar os métodos →</a></div>
+  </section>
+
+  <section class="view" id="comparacao" hidden aria-labelledby="title-comparacao">
+    <header><div class="eyebrow">04 / Repertório para sua proposta</div><h1 id="title-comparacao" tabindex="-1">Cada método resolve a ordem de um jeito.</h1><p class="lead">Comece pelos cinco métodos do pacote. Depois, veja outras estratégias para reconhecer ideias que já existem e entender seus limites.</p></header>
+    <div class="row table-filter" role="group" aria-label="Algoritmos da tabela"><button data-filter="baseline" aria-pressed="true">Os 5 do pacote</button><button data-filter="all" aria-pressed="false">Ver os 9 métodos</button></div>
+    <div class="table-wrap" tabindex="0" aria-label="Tabela comparativa, role horizontalmente em telas estreitas"><table><caption class="sr-only">Custos e propriedades das variantes descritas, para entradas grandes.</caption><thead><tr><th scope="col">Método</th><th scope="col">Ideia</th><th scope="col">Melhor</th><th scope="col">Médio</th><th scope="col">Pior</th><th scope="col">Espaço extra</th><th scope="col">Estável?</th><th scope="col">In-place estrito?</th></tr></thead><tbody id="comparison-table"></tbody></table></div>
+    <p class="source-note">Referência das ordens de crescimento: <a href="https://algs4.cs.princeton.edu/cheatsheet/" target="_blank" rel="noopener">Sedgewick e Wayne, resumo de algoritmos</a>, materiais por método e análise das variantes indicadas abaixo. As propriedades pertencem à implementação, não apenas ao nome.</p>
+    <details><summary>Hipóteses da tabela e detalhes que mudam a resposta</summary><ul class="rule-list"><li><strong>Bubble:</strong> parada antecipada quando uma passagem não faz trocas. Sem essa condição, o melhor tempo é Θ(n²).</li><li><strong>Selection:</strong> versão que troca o menor restante com o início da região. Essa troca pode inverter registros empatados.</li><li><strong>Insertion:</strong> desloca apenas elementos estritamente maiores que a chave, preservando empates.</li><li><strong>Merge:</strong> versão clássica para vetores, com intercalação em memória auxiliar e preferência pelo lado esquerdo no empate. Uma versão que evita intercalar trechos já ordenados pode ter melhor caso linear.</li><li><strong>Quick:</strong> partição no próprio vetor com recursão usual. A pilha ocupa Θ(log n) em partições equilibradas, mas pode chegar a Θ(n). Alguns textos o chamam de in-place apesar da pilha; pelo critério estrito O(1), ele não é.</li><li><strong>Heap:</strong> variante com descida que para quando o pai já é maior ou igual aos filhos. Todos os valores iguais permitem Θ(n); com chaves distintas, o comportamento típico da ordenação é Θ(n log n). O pior caso continua Θ(n log n).</li><li><strong>Shell:</strong> a sequência de intervalos faz parte do algoritmo. Não existe um único caso médio ou pior universal. A tabela deixa esses limites condicionados à sequência.</li><li><strong>Counting:</strong> versão estável com vetor de saída. k é a quantidade de valores possíveis no intervalo representado, não apenas quantos valores distintos aparecem.</li><li><strong>Radix:</strong> versão que começa pelo dígito menos significativo e usa distribuição estável. d é o número de dígitos processados; b é a base, por exemplo 10.</li><li><strong>Caso médio:</strong> para os métodos de comparação, considere permutações equiprováveis de valores distintos. No Quick aleatorizado, também se pode analisar a esperança sobre as escolhas do pivô. Repetidos exigem cuidado específico.</li></ul></details>
+    <article class="card section"><span class="pill">Compare a mesma entrada</span><h2>Quanto trabalho cada um faz neste exemplo?</h2><p class="small muted">Contagens calculadas pelas seis implementações do laboratório. Use a lista na seção Laboratório e atualize aqui. Os resultados são de uma única entrada pequena e não substituem os experimentos do trabalho.</p><div class="row between"><code id="compare-input-label"></code><button class="primary" id="run-comparison">Calcular comparações</button></div><div id="operation-results" class="compare-results" aria-live="polite"></div><p class="source-note">As barras representam apenas comparações entre valores. “Mov.” é a contagem de movimentações definida no laboratório. A velocidade da animação não participa deste cálculo.</p></article>
+    <div class="section"><h2>Além dos cinco do pacote</h2><div class="grid two">
+      <article class="card"><span class="pill gray">Heap Sort</span><h3>Manter o maior acessível</h3><p>Um <em>heap máximo</em> é uma árvore organizada para que cada pai seja maior ou igual aos filhos. Ela pode ser representada no próprio vetor. O maior fica no topo, é levado ao fim e a estrutura restante é reparada.</p><p class="small muted">A árvore organiza relações locais; ela não está inteiramente ordenada. A retirada repetida do maior constrói o resultado.</p><a class="inline-source" href="https://algs4.cs.princeton.edu/24pq/" target="_blank" rel="noopener">Princeton: heaps e ordenação</a></article>
+      <article class="card"><span class="pill gray">Shell Sort</span><h3>Inserir com distâncias maiores</h3><p>Primeiro organize elementos separados por um intervalo, como 4 posições. Depois diminua esse intervalo até 1. É uma extensão conhecida da inserção; mudar apenas os intervalos não demonstra, por si só, autoria substancial.</p><p class="small muted">Sua análise depende da sequência escolhida. O nome vem de Donald Shell, autor do método.</p><a class="inline-source" href="https://xlinux.nist.gov/dads/HTML/shellsort.html" target="_blank" rel="noopener">Dicionário de algoritmos do NIST</a></article>
+      <article class="card"><span class="pill gray">Counting Sort · contagem</span><h3>Contar para descobrir posições</h3><p>Conte as ocorrências de cada chave inteira. As somas acumuladas indicam onde cada grupo começa ou termina; um vetor de saída permite distribuir os registros preservando empates.</p><p class="small muted">Para [2, 0, 2, 1], as frequências de 0, 1 e 2 são 1, 1 e 2. A versão usual custa Θ(n + k). Um intervalo enorme de chaves pode tornar a memória inviável. Decimais arbitrários exigem outra representação.</p><a class="inline-source" href="https://xlinux.nist.gov/dads/HTML/countingsort.html" target="_blank" rel="noopener">NIST: Counting Sort</a></article>
+      <article class="card"><span class="pill gray">Radix Sort · dígitos</span><h3>Ordenar uma parte da chave por vez</h3><p>Na versão que começa pelas unidades, faça passagens estáveis por unidades, dezenas e assim por diante. Para [21, 13, 12], a passagem das unidades produz [21, 12, 13]; a das dezenas produz [12, 13, 21].</p><p class="small muted">O custo usual é Θ(d(n + b)). Preservar os empates em cada passagem mantém o trabalho dos dígitos anteriores. Números negativos e decimais precisam de tratamento próprio.</p><a class="inline-source" href="https://xlinux.nist.gov/dads/HTML/radixsort.html" target="_blank" rel="noopener">NIST: Radix Sort</a></article>
+    </div><p class="source-note">NIST significa <em>National Institute of Standards and Technology</em>, Instituto Nacional de Padrões e Tecnologia dos Estados Unidos.</p></div>
+    <div class="callout"><strong>Por que Counting e Radix podem fugir de n log n?</strong> O limite inferior Ω(n log n) no pior caso vale para ordenação geral baseada apenas em comparações. Usar chaves como índices ou examinar dígitos explora informações extras. Os custos k, d e b também precisam entrar na análise. <a href="https://algs4.cs.princeton.edu/22mergesort/" target="_blank" rel="noopener">Referência sobre o limite por comparações</a>.</div>
+    <article class="card section"><h2>Como escolher dois clássicos para o relatório</h2><p>Um par didático é <strong>Insertion e Merge</strong>: um permite estudar o efeito de uma entrada quase ordenada; o outro oferece crescimento Θ(n log n) na versão clássica com memória auxiliar. Se sua proposta usa partições, inclua Quick. Se procura extremos, Selection pode ser uma comparação mais direta.</p><p class="small muted">Essa é uma sugestão de estudo. Justifique a seleção pelo mecanismo da sua proposta. O enunciado pede pelo menos dois e cita Insertion, Selection, Merge e Quick.</p></article>
+    <div class="page-next"><a href="#autoria">Pensar sua proposta →</a></div>
+  </section>
+
+  <section class="view" id="autoria" hidden aria-labelledby="title-autoria">
+    <header><div class="eyebrow">05 / Do mecanismo à justificativa</div><h1 id="title-autoria" tabindex="-1">Transforme uma ideia em algo verificável.</h1><p class="lead">Comece descrevendo sua decisão central com palavras. A prova e a análise precisam acompanhar o comportamento que você realmente implementou.</p></header>
+    <div class="card"><ol class="step-list"><li><strong>Defina a entrada e o resultado</strong><p>Qual tipo de valor você aceita? Como trata repetidos? A saída preserva cada elemento? O pacote Python inclui números negativos e decimais.</p></li><li><strong>Escolha o que uma etapa resolve</strong><p>Ela fixa um elemento, organiza uma região, distribui valores ou combina partes? Descreva a transformação e o que muda para a próxima etapa.</p></li><li><strong>Teste sua ideia à mão</strong><p>Use [4, 1, 3, 1, 2]. Anote o estado depois de cada ação. Depois tente [], [5] e [3, 3, 3]. Procure uma entrada que contrarie sua explicação.</p></li><li><strong>Procure a técnica mais próxima</strong><p>Pesquise pelo comportamento, além do nome. Registre a origem, as mudanças estruturais e o que elas alteram no custo, na correção ou na memória.</p></li><li><strong>Formalize antes de ampliar</strong><p>Escreva pseudocódigo e uma afirmação que continua verdadeira. Implemente a versão mínima e valide antes de acrescentar modificações.</p></li></ol></div>
+    <div class="callout warm"><strong>Combinações conhecidas continuam tendo antecedentes.</strong> Inverter a direção da varredura, renomear variáveis, procurar mínimo e máximo ou combinar algoritmos conhecidos não comprova novidade. A aceitação de uma adaptação substancial cabe ao professor; descreva o mecanismo e suas diferenças para fundamentar essa conversa.</div>
+    <div class="grid two section"><article class="card"><h2>Invariante: uma promessa que se mantém</h2><p>Um <strong>invariante de laço</strong> é uma afirmação verdadeira em um ponto definido de cada repetição. Ele permite justificar a ordenação além dos exemplos testados.</p><p>Exemplo do Insertion Sort: “Antes de inserir o elemento da posição i, as posições de 0 até i − 1 contêm, em ordem, os elementos já processados.”</p><p class="small muted">Esse trecho inicial é chamado de prefixo. Ele está ordenado internamente; seus elementos ainda podem mudar de posição quando uma nova chave for inserida.</p></article><article class="card"><h2>Quatro perguntas para a prova</h2><div class="invariant-step"><b>1. Inicialização</b>Por que a promessa é verdadeira antes da primeira repetição? Um prefixo com um elemento já está ordenado.</div><div class="invariant-step"><b>2. Manutenção</b>Supondo a promessa verdadeira, por que a próxima etapa a preserva? Deslocar os maiores abre espaço para inserir a chave em ordem.</div><div class="invariant-step"><b>3. Término</b>O que garante que o algoritmo para? A cada inserção, falta processar um elemento a menos.</div><div class="invariant-step"><b>4. Conclusão</b>Quando termina, a promessa cobre todo o vetor? No exemplo, o prefixo passa a conter todos os elementos, preservados e ordenados.</div></article></div>
+    <article class="card section"><h2>Faça a conta a partir dos passos</h2><div class="grid two"><div><h3>Uma região que diminui</h3><p>No Selection Sort, a primeira busca faz n − 1 comparações, a seguinte n − 2, até chegar a 1.</p><div class="big-formula formula" style="font-size:1.05rem">(n − 1) + (n − 2) + … + 1<br>= n(n − 1) / 2 ∈ Θ(n²)</div><p class="small muted">Mesmo ordenado, o vetor ainda é percorrido em busca do menor restante. Isso explica o melhor caso quadrático dessa versão.</p></div><div><h3>Dividir ao meio e combinar</h3><p>Uma recorrência descreve o custo por meio de chamadas menores. No Merge Sort, duas metades são ordenadas e a combinação percorre a região.</p><div class="big-formula formula" style="font-size:1.05rem">T(n) = 2T(n/2) + Θ(n)<br>T(1) = Θ(1)</div><p class="small muted">Para n potência de 2, há log₂ n níveis, cada um com trabalho total Θ(n). O resultado é Θ(n log n). Outros tamanhos têm a mesma ordem.</p></div></div><p class="source-note">Os exemplos mostram como justificar uma conta. Para sua proposta, conte os passos e tamanhos das regiões que ela realmente usa.</p></article>
+    <details class="section"><summary>E se eu não conseguir deduzir o caso médio?</summary><p>Comece declarando uma hipótese sobre as entradas. O caso médio teórico é uma esperança de custo sob essa hipótese. A média de tempos de alguns testes é uma medida experimental e não prova uma ordem Θ.</p><p>Registre o que você já conseguiu demonstrar e a parte ainda em aberto. O trabalho exige análise de caso médio; discuta a dificuldade com o professor para definir um modelo justificável, em vez de inventar uma dedução.</p></details>
+    <details><summary>Como analisar a memória sem esquecer as cópias?</summary><p>Conte o máximo de memória extra que fica vivo ao mesmo tempo. Alguns índices e variáveis ocupam O(1). Um vetor de n posições ocupa Θ(n). A profundidade da recursão também conta.</p><p>No pacote Python, <code>a = list(arr)</code> já cria uma cópia de tamanho n. Assim, o núcleo de um Bubble ou Insertion pode operar em O(1) extra, mas a função completa fornecida usa Θ(n) por causa da cópia. Diga claramente qual dos dois está analisando.</p><p>Somar todas as alocações feitas ao longo da execução mede outra coisa. Para espaço auxiliar usual, interessa o pico simultâneo.</p></details>
+    <div class="page-next"><a href="#entrega">Planejar testes e entrega →</a></div>
+  </section>
+
+  <section class="view" id="entrega" hidden aria-labelledby="title-entrega">
+    <header><div class="eyebrow">06 / Da implementação às evidências</div><h1 id="title-entrega" tabindex="-1">Teste o resultado. Meça com uma regra clara.</h1><p class="lead">A suíte de testes é o conjunto de verificações do algoritmo. O <em>benchmark</em> é o experimento de medição e comparação de desempenho.</p></header>
+    <div class="grid two"><article class="card"><span class="pill">Exigido no enunciado</span><h2>Cenários obrigatórios</h2><ul class="rule-list"><li>Aleatórios com tamanhos crescentes: n = 10, 10², 10³, 10⁴, …</li><li>Já ordenados.</li><li>Estritamente invertidos.</li><li>Com valores repetidos.</li><li>Vazios, n = 0, e com um elemento, n = 1.</li></ul><p class="source-note">Meça tempo médio com repetições e a quantidade exata ou estimada de comparações e movimentações.</p></article><article class="card"><span class="pill gray">Conferido no pacote Python</span><h2>A suíte vai além do resumo</h2><p><code>test_suite.py</code> também inclui todos os valores iguais, muitos repetidos, quase ordenados e uma lista com negativos e decimais.</p><p>Os testes com aleatórios usam tamanhos 25 e 1.000. O gerador de gráficos usa, por padrão, 10, 50, 100, 250, 500 e 1.000. Planeje ampliar os tamanhos para estudar o crescimento pedido no enunciado.</p></article></div>
+    <article class="card section"><h2>Use o pacote com atenção ao que cada arquivo executa</h2><div class="table-wrap"><table><thead><tr><th scope="col">Arquivo em codigo/python/</th><th scope="col">Papel e próximo passo</th></tr></thead><tbody><tr><td><code>student_template.py</code></td><td>A função <code>my_authorial_sort</code> contém Insertion Sort como exemplo provisório. Substitua pela sua proposta. O arquivo executa seis testes básicos; não executa um benchmark, apesar da descrição inicial sugerir isso.</td></tr><tr><td><code>test_suite.py</code></td><td>Executa dez cenários por método registrado. Originalmente testa os clássicos e o método de referência. Importe sua função e registre uma classe para submetê-la à suíte completa.</td></tr><tr><td><code>benchmark.py</code></td><td>Adicione sua função ao dicionário <code>algorithms</code>. Gera tabela de tempos em Markdown e gráficos de tempo e comparações. Coleta movimentações, mas não as exibe nos gráficos ou na tabela padrão.</td></tr><tr><td><code>classical.py</code></td><td>Bubble, Selection, Insertion, Merge e Quick com contadores. Use como referência, observando as variantes e as cópias.</td></tr><tr><td><code>authorial.py</code></td><td>Método de referência do professor: Dual-Pivot Extremes Sieve Sort (DPES), um método de peneiramento de extremos com dois pivôs. É uma referência fornecida, não uma autoria sua.</td></tr></tbody></table></div><p class="source-note">Arquivos inspecionados em <code>TP1-Codigos-e-Benchmarks/codigo/</code>. O pacote também inclui implementações, testes e medições em C++. O caminho abaixo usa Python como exemplo.</p></article>
+    <details class="section"><summary>O formato de retorno e a ligação com a suíte completa</summary><p>A função do aluno retorna três informações, nesta ordem:</p><pre><code>return sorted_list, comparisons, movements</code></pre><p>Depois de implementar sua proposta, acrescente ao arquivo <code>test_suite.py</code>, antes do bloco final de execução, a importação e a classe de registro:</p><pre><code>from student_template import my_authorial_sort
+
+class TestMyAuthorialSort(unittest.TestCase, BaseSortMixin):
+    sort_fn = staticmethod(my_authorial_sort)
+    name = "My Authorial Sort"</code></pre><p class="small muted">Esse pequeno trecho conecta sua função aos dez testes já existentes. <code>staticmethod</code> permite que a função seja chamada sem receber a instância da classe de teste como argumento. Não é necessário alterar o mecanismo dos testes.</p><p>No <code>benchmark.py</code>, importe a mesma função e acrescente <code>"My Authorial Sort": my_authorial_sort</code> ao dicionário <code>algorithms</code>. Sem esse registro, os gráficos ainda mostrarão apenas os métodos originais.</p></details>
+    <details><summary>Comandos para começar pelo caminho Python</summary><p>Abra um terminal dentro de <code>TP1-Codigos-e-Benchmarks/codigo/</code>. Execute uma linha por vez:</p><pre><code>python3 python/student_template.py
+python3 python/test_suite.py
+python3 python/benchmark.py --trials 5 --plot benchmark_results.png</code></pre><p>O primeiro comando roda os testes básicos do template. O segundo roda a suíte completa dos métodos registrados. O terceiro faz cinco repetições por cenário e tamanho e gera o gráfico.</p><p class="small muted">Cinco repetições são uma sugestão inicial de estudo, não um número exigido pelo professor. O benchmark usa Matplotlib, biblioteca de gráficos, que precisa estar instalada no ambiente Python. Os comandos e as opções acima foram conferidos nos arquivos fornecidos; o guia não executa seu trabalho.</p></details>
+    <article class="card section"><h2>Um experimento que permita uma comparação justa</h2><ol class="step-list"><li><strong>Verifique a correção antes de medir</strong><p>Confira ordem, tamanho e quantidades de cada valor. Uma comparação com <code>sorted(original)</code> nos testes ajuda a verificar tudo isso; o algoritmo autoral precisa realizar sua própria ordenação.</p></li><li><strong>Use cópias da mesma entrada</strong><p>Cada método deve receber os mesmos dados de cada repetição. Não entregue a um deles uma lista que o anterior já ordenou. O benchmark fornecido já prepara cópias.</p></li><li><strong>Defina o que entra no tempo</strong><p>Geração dos dados, impressão e criação do gráfico devem ficar fora do trecho medido. No pacote, as cópias internas e os contadores fazem parte da chamada cronometrada. Registre isso.</p></li><li><strong>Repita e registre o ambiente</strong><p>Anote tamanhos, distribuição dos dados, repetições, semente aleatória, versões e computador. Uma semente fixa permite gerar novamente a mesma sequência aleatória. A média reduz a dependência de uma única execução; a dispersão mostra a variação.</p></li><li><strong>Mostre todas as métricas pedidas</strong><p>Tempo médio, comparações e movimentações por tamanho e cenário. No pacote, será necessário acrescentar as movimentações à tabela ou exportação. Relate limites de execução e dados não medidos.</p></li><li><strong>Confronte o resultado com sua conta</strong><p>Se previu custo quadrático, procure o crescimento nas operações. Um gráfico de poucos pontos apoia a discussão, mas não substitui a dedução nem prova um pior caso.</p></li></ol></article>
+    <div class="grid two section"><article class="card"><h2>Estrutura do relatório ou dos slides</h2><ol class="rule-list"><li>Problema, domínio da entrada e intuição.</li><li>Origem das ideias e diferenças estruturais.</li><li>Pseudocódigo e exemplo numérico ilustrado.</li><li>Invariantes, término e argumento de corretude.</li><li>Melhor, médio e pior caso, com deduções.</li><li>Memória auxiliar, estabilidade e in-place.</li><li>Comparação teórica com pelo menos dois clássicos.</li><li>Metodologia, resultados e limitações.</li><li>Autoria, uso de IA e referências.</li></ol></article><article class="card"><h2>Declaração de autoria e uso de IA</h2><p>Registre os cinco pontos exigidos:</p><ol class="rule-list"><li>Qual ferramenta ou fonte utilizou.</li><li>Por que a utilizou.</li><li>Como a utilizou.</li><li>O que modificou nos resultados recebidos.</li><li>Como validou o resultado.</li></ol><p class="small muted" style="margin-top:16px">Este guia foi produzido com apoio do Codex para leitura dos requisitos e estudo. Ao redigir sua declaração, descreva o uso que você efetivamente fez e as verificações que realizou. O PDF local descreve os campos; não contém um formulário pronto. Se houver um modelo adicional no Moodle, utilize-o.</p></article></div>
+    <article class="card section"><div class="row between"><h2>Conferência antes da entrega</h2><output id="check-count" class="small numerical">0 de 10</output></div><progress id="check-progress" value="0" max="10" aria-label="Progresso da conferência de entrega"></progress><div id="delivery-checklist"></div><p id="storage-note" class="source-note">As marcações ficam salvas neste navegador quando o armazenamento local está disponível.</p></article>
+    <details class="section"><summary>Materiais consultados e links para continuar estudando</summary><a class="resource" href="https://moodle.unipampa.edu.br/moodle/mod/page/view.php?id=806320" target="_blank" rel="noopener">Enunciado do TP1, Moodle<small>Requisitos lidos no PDF local, cinco páginas. Acesso on-line pode exigir login.</small></a><a class="resource" href="https://moodle.unipampa.edu.br/moodle/mod/resource/view.php?id=806322" target="_blank" rel="noopener">Pacote de códigos e benchmarks, Moodle<small>Foram lidos o README e os arquivos Python de template, testes, métricas, clássicos e benchmark da cópia local.</small></a><div class="resource">Mensagem do professor fornecida na conversa<small>Complementa a orientação de entrega em PDF e reforça a autoria, o uso permitido de IA e as apresentações.</small></div><a class="resource" href="https://algs4.cs.princeton.edu/21elementary/" target="_blank" rel="noopener">Robert Sedgewick e Kevin Wayne: ordenações elementares<small>Material dos autores de Algorithms, 4th Edition, sobre Selection, Insertion e Shell.</small></a><a class="resource" href="https://algs4.cs.princeton.edu/22mergesort/" target="_blank" rel="noopener">Princeton: Merge Sort e limite por comparações</a><a class="resource" href="https://algs4.cs.princeton.edu/23quicksort/" target="_blank" rel="noopener">Princeton: Quick Sort e variações de partição</a><a class="resource" href="https://algs4.cs.princeton.edu/24pq/" target="_blank" rel="noopener">Princeton: heaps e Heap Sort</a><a class="resource" href="https://algs4.cs.princeton.edu/cheatsheet/" target="_blank" rel="noopener">Princeton: resumo de custos e propriedades</a><a class="resource" href="https://xlinux.nist.gov/dads/HTML/bubblesort.html" target="_blank" rel="noopener">NIST: Bubble Sort</a><a class="resource" href="https://xlinux.nist.gov/dads/HTML/countingsort.html" target="_blank" rel="noopener">NIST: Counting Sort</a><a class="resource" href="https://xlinux.nist.gov/dads/HTML/radixsort.html" target="_blank" rel="noopener">NIST: Radix Sort</a><a class="resource" href="https://xlinux.nist.gov/dads/HTML/shellsort.html" target="_blank" rel="noopener">NIST: Shell Sort</a><p class="source-note">Referências técnicas consultadas em 06/09/2026. As simulações, exemplos, perguntas e sugestões de percurso são recursos didáticos deste guia; não são resultados de benchmark do trabalho.</p></details>
+    <div class="page-next"><a href="#revisao">Conferir o que aprendeu →</a></div>
+  </section>
+
+  <section class="view" id="revisao" hidden aria-labelledby="title-revisao">
+    <header><div class="eyebrow">07 / Revisão ativa</div><h1 id="title-revisao" tabindex="-1">Você consegue explicar o porquê?</h1><p class="lead">Responda antes de abrir a explicação. Um erro aqui mostra qual ideia retomar antes de trabalhar na sua proposta.</p></header>
+    <div class="card"><div class="row between" style="margin-bottom:24px"><span class="pill" id="quiz-position">Questão 1 de 8</span><span class="small muted" id="quiz-score">0 respondidas</span></div><form id="quiz-form"><fieldset id="quiz-question" class="quiz-question"></fieldset><button class="primary" type="submit" id="quiz-check" style="margin-top:12px">Conferir resposta</button></form><div id="quiz-feedback" class="quiz-feedback" role="status" hidden></div><div class="row between" style="margin-top:20px"><button id="quiz-previous">← Anterior</button><button id="quiz-next">Próxima →</button></div></div>
+    <article class="card section"><h2>Treine a defesa da sua solução</h2><p>Use seu pseudocódigo e um vetor de cinco elementos. Explique em voz alta:</p><ul class="rule-list"><li>O que fica garantido depois de cada etapa?</li><li>Por que todos os elementos continuam presentes?</li><li>Qual quantidade diminui ou avança até o término?</li><li>Qual entrada exige mais trabalho e como você demonstra isso?</li><li>Como tratou empates e contou memória e operações?</li><li>O que mudou estruturalmente em relação ao método conhecido mais próximo?</li></ul><p class="small muted" style="margin-top:16px">A meta é explicar as decisões com seu próprio exemplo e justificar suas afirmações, inclusive as limitações.</p></article>
+    <div class="page-next"><a href="#laboratorio">Voltar ao laboratório →</a></div>
+  </section>
+</main>
+<!-- Interactive behavior is self-contained; no external scripts or requests. -->
+<script>
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const format = (value) => new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(value);
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+
+const algorithmInfo = {
+  bubble: {
+    title: "Bubble Sort", translation: "Bolha: corrigir vizinhos fora de ordem",
+    variant: "Com parada antecipada e região de busca decrescente.",
+    idea: "Percorra o vetor comparando vizinhos e troque-os quando estiverem invertidos. Numa passagem da esquerda para a direita, o maior valor da região alcança o fim. A próxima passagem pode ignorar essa posição.",
+    observe: "Na entrada já ordenada, uma passagem sem trocas encerra o processo. Na invertida, aparecem muitas trocas. Valores iguais não precisam trocar de posição.",
+    invariant: "Depois de cada passagem completa, o fim do vetor contém os maiores elementos em suas posições definitivas. A região ainda em análise diminui.",
+    cost: "Melhor tempo Θ(n), médio e pior Θ(n²). Núcleo com espaço extra O(1). Estável quando troca apenas se o valor da esquerda for maior.",
+    code: ["for end from n - 1 down to 1:", "  compare each adjacent pair before end", "  if left > right: swap(left, right)", "  mark end as fixed", "  if no swaps: stop"],
+    source: "https://xlinux.nist.gov/dads/HTML/bubblesort.html", sourceLabel: "Referência: dicionário de algoritmos, Bubble Sort"
+  },
+  selection: {
+    title: "Selection Sort", translation: "Seleção: escolher o menor restante",
+    variant: "Busca linear do menor e troca com o início da região.",
+    idea: "Procure o menor valor da parte ainda não resolvida. Coloque-o na primeira posição dessa parte. Repita o processo para a região restante.",
+    observe: "A busca visita os candidatos mesmo se a entrada estiver ordenada. Há poucas trocas, mas muitas comparações. Compare as contagens na entrada misturada e na ordenada.",
+    invariant: "Depois de cada seleção, o começo do vetor contém os menores elementos, em ordem e em suas posições definitivas. Nenhum deles é maior que um elemento restante.",
+    cost: "Melhor, médio e pior tempo Θ(n²). Espaço extra O(1). A versão com troca não é estável: [2A, 2B, 1] pode virar [1, 2B, 2A].",
+    code: ["for start from 0 to n - 2:", "  minimum = start", "  scan remaining values; update minimum", "  swap(a[start], a[minimum]) if needed", "  mark start as fixed"],
+    source: "https://algs4.cs.princeton.edu/21elementary/", sourceLabel: "Referência: Princeton, ordenações elementares"
+  },
+  insertion: {
+    title: "Insertion Sort", translation: "Inserção: abrir espaço para a próxima chave",
+    variant: "Inserção por deslocamentos; os empates mantêm sua ordem.",
+    idea: "Como ao organizar cartas na mão, mantenha a parte já examinada em ordem. Guarde o próximo valor, a chave, desloque os maiores para a direita e encaixe a chave no espaço aberto.",
+    observe: "O prefixo, trecho inicial, fica ordenado, mas ainda pode receber valores novos no meio. Ele não está necessariamente em posições definitivas. O espaço tracejado acompanha a posição livre.",
+    invariant: "Antes de cada inserção, os elementos já processados formam um prefixo ordenado. Inserir a chave sem inverter seus vizinhos amplia esse prefixo em uma posição.",
+    cost: "Melhor tempo Θ(n), médio e pior Θ(n²). Espaço extra O(1) no núcleo. Estável ao deslocar apenas valores estritamente maiores que a chave.",
+    code: ["for i from 1 to n - 1:", "  key = a[i]; gap = i", "  while gap > 0 and a[gap - 1] > key:", "    shift larger value right; gap -= 1", "  a[gap] = key"],
+    source: "https://algs4.cs.princeton.edu/21elementary/", sourceLabel: "Referência: Princeton, ordenações elementares"
+  },
+  merge: {
+    title: "Merge Sort", translation: "Intercalação: juntar partes já ordenadas",
+    variant: "Divisão ao meio e intercalação com vetores auxiliares.",
+    idea: "Divida o vetor em metades até chegar a partes de um elemento. Para combinar duas partes ordenadas, compare os primeiros valores ainda disponíveis e escolha o menor. Isso é intercalar.",
+    observe: "Dividir não ordena por si só. A ordem aparece quando as partes voltam a ser combinadas. Os auxiliares preservam os valores enquanto o vetor principal recebe o resultado.",
+    invariant: "Em cada intercalação, o trecho já escrito contém, em ordem, os menores elementos consumidos das duas partes. Cada escolha acrescenta o menor elemento ainda disponível.",
+    cost: "Na versão clássica, os três casos são Θ(n log n), com espaço extra Θ(n). É estável quando o empate favorece a parte esquerda.",
+    code: ["if region has at most one item: return", "split region; sort both halves", "copy the ordered halves to auxiliaries", "compare heads; write the smaller value", "write the remaining values"],
+    source: "https://algs4.cs.princeton.edu/22mergesort/", sourceLabel: "Referência: Princeton, Merge Sort"
+  },
+  quick: {
+    title: "Quick Sort", translation: "Particionamento: separar em torno do pivô",
+    variant: "Lomuto, com o último valor como pivô. Variante didática.",
+    idea: "Escolha um valor de referência, o pivô. Reorganize a região para colocar os valores menores ou iguais de um lado e os maiores do outro. Posicione o pivô e ordene separadamente os dois lados.",
+    observe: "Com o último valor como pivô, listas já ordenadas, invertidas ou com todos os valores iguais produzem partições muito desequilibradas. A mediana de três do pacote se comporta de outra forma.",
+    invariant: "Durante a varredura, a região aceita contém apenas valores menores ou iguais ao pivô. Depois da partição, o pivô está em uma posição definitiva e as duas regiões restantes são menores.",
+    cost: "Melhor e médio Θ(n log n), sob as hipóteses da tabela; pior Θ(n²). A pilha recursiva pode crescer de Θ(log n) a Θ(n). Não é estável.",
+    code: ["pivot = a[high]; boundary = low", "for j from low to high - 1: compare with pivot", "  if a[j] <= pivot: move left; boundary += 1", "put pivot at boundary; mark it as fixed", "sort the left and right regions"],
+    source: "https://algs4.cs.princeton.edu/23quicksort/", sourceLabel: "Referência: Princeton, princípios do Quick Sort"
+  },
+  heap: {
+    title: "Heap Sort", translation: "Heap máximo: retirar o maior repetidamente",
+    variant: "Heap no próprio vetor, com reparação por descida.",
+    idea: "Organize o vetor como uma árvore em que cada pai é maior ou igual aos filhos. Leve o maior, na raiz, para a última posição ainda livre. Repare a árvore menor e repita.",
+    observe: "A posição r tem filhos 2r + 1 e 2r + 2, quando existem. A construção pode deixar o vetor visualmente fora de ordem: o objetivo inicial é satisfazer as relações entre pais e filhos.",
+    invariant: "Antes de cada retirada, a raiz contém o maior valor da região ativa. O final do vetor reúne os elementos já retirados, em ordem e em suas posições definitivas.",
+    cost: "Pior e médio Θ(n log n), com espaço extra O(1) nesta versão iterativa. Todos iguais permitem Θ(n) pela parada na descida. Não é estável.",
+    code: ["build a max heap, starting at the last parent", "compare parent with the largest child", "if parent < child: swap; continue downward", "swap root with last heap item; shrink heap", "repair the heap; repeat until one item remains"],
+    source: "https://algs4.cs.princeton.edu/24pq/", sourceLabel: "Referência: Princeton, Heap Sort"
+  }
+};
+
+// A trace records decisions from a real sorting execution. Recorded frames are
+// presentation data and are excluded from the teaching cost model.
+function traceSort(kind, original, record = true) {
+  const a = original.slice();
+  const frames = [];
+  const fixed = new Set();
+  let comparisons = 0;
+  let moves = 0;
+  function emit(message, active = [], line = -1, extra = {}) {
+    if (record) frames.push({ values: a.slice(), comparisons, moves, message,
+      active: active.slice(), fixed: Array.from(fixed), line, pivot: -1, gap: -1, aux: "", ...extra });
+  }
+  function swap(i, j) {
+    if (i !== j) { const value = a[i]; a[i] = a[j]; a[j] = value; moves += 2; }
+  }
+  emit(a.length === 0 ? "Vetor vazio: já está ordenado e não há elementos a mover." : `Entrada com ${a.length} elemento${a.length === 1 ? "" : "s"}. Observe o que o primeiro passo resolve.`);
+
+  if (kind === "bubble") {
+    for (let end = a.length - 1; end > 0; end--) {
+      let swapped = false;
+      emit(`Inicie uma passagem até a posição ${end}.`, [], 0);
+      for (let j = 0; j < end; j++) {
+        comparisons++;
+        emit(`Compare os vizinhos ${format(a[j])} e ${format(a[j + 1])}.`, [j, j + 1], 1);
+        if (a[j] > a[j + 1]) {
+          swap(j, j + 1); swapped = true;
+          emit("Os vizinhos estavam invertidos. Troque suas posições.", [j, j + 1], 2);
+        }
+      }
+      fixed.add(end);
+      emit(`O maior desta região ficou na posição ${end}, que está resolvida.`, [], 3);
+      if (!swapped) { emit("A passagem não fez trocas. Todos os vizinhos já estão em ordem; encerre.", [], 4); break; }
+    }
+  } else if (kind === "selection") {
+    for (let start = 0; start < a.length - 1; start++) {
+      let minimum = start;
+      emit(`Procure o menor a partir da posição ${start}. Candidato inicial: ${format(a[minimum])}.`, [minimum], 1);
+      for (let j = start + 1; j < a.length; j++) {
+        comparisons++;
+        emit(`Compare ${format(a[j])} com o menor encontrado, ${format(a[minimum])}.`, [j, minimum], 2);
+        if (a[j] < a[minimum]) { minimum = j; emit(`Novo menor encontrado: ${format(a[minimum])}.`, [minimum], 2); }
+      }
+      if (minimum !== start) { swap(start, minimum); emit(`Coloque o menor restante na posição ${start}.`, [start, minimum], 3); }
+      fixed.add(start);
+      emit(`A posição ${start} está definitiva. A próxima busca começa depois dela.`, [], 4);
+    }
+  } else if (kind === "insertion") {
+    for (let i = 1; i < a.length; i++) {
+      const key = a[i];
+      let gap = i;
+      const aux = `Chave guardada: ${format(key)}. O tracejado indica a posição livre.`;
+      emit(`Guarde ${format(key)} para inserir no prefixo ordenado de ${i} elemento${i === 1 ? "" : "s"}.`, [i], 1, { gap, aux });
+      while (gap > 0) {
+        comparisons++;
+        emit(`Compare ${format(a[gap - 1])} com a chave ${format(key)}.`, [gap - 1], 2, { gap, aux });
+        if (a[gap - 1] <= key) break;
+        a[gap] = a[gap - 1]; moves++; gap--;
+        emit("O valor é maior que a chave. Desloque-o uma posição à direita.", [gap + 1], 3, { gap, aux });
+      }
+      a[gap] = key; moves++;
+      emit(`Insira ${format(key)} na posição ${gap}. O prefixo de ${i + 1} elementos está ordenado.`, [gap], 4);
+    }
+  } else if (kind === "merge") {
+    function mergeRegion(low, high) {
+      if (high - low <= 1) return;
+      const middle = Math.floor((low + high) / 2);
+      emit(`Divida a região [${low}, ${high - 1}] nas duas metades.`, [], 1,
+        { aux: `Metades: [${low}, ${middle - 1}] e [${middle}, ${high - 1}].` });
+      mergeRegion(low, middle); mergeRegion(middle, high);
+      const left = a.slice(low, middle), right = a.slice(middle, high);
+      moves += left.length + right.length;
+      let i = 0, j = 0, target = low;
+      const auxiliary = () => `Ainda disponíveis: esquerda [${left.slice(i).map(format).join("; ")}] | direita [${right.slice(j).map(format).join("; ")}].`;
+      emit("Copie as duas partes ordenadas para os auxiliares.", [], 2, { aux: auxiliary() });
+      while (i < left.length && j < right.length) {
+        comparisons++;
+        emit(`Compare as próximas cabeças: ${format(left[i])} e ${format(right[j])}.`, [target], 3, { aux: auxiliary() });
+        if (left[i] <= right[j]) a[target] = left[i++]; else a[target] = right[j++];
+        moves++;
+        emit(`Escreva ${format(a[target])} na posição ${target}. No empate, a esquerda tem preferência.`, [target], 3, { aux: auxiliary() });
+        target++;
+      }
+      while (i < left.length) {
+        a[target] = left[i++]; moves++;
+        emit(`Copie ${format(a[target])}, que restou na esquerda. Não precisa comparar.`, [target], 4, { aux: auxiliary() }); target++;
+      }
+      while (j < right.length) {
+        a[target] = right[j++]; moves++;
+        emit(`Copie ${format(a[target])}, que restou na direita. Não precisa comparar.`, [target], 4, { aux: auxiliary() }); target++;
+      }
+      emit(`A região [${low}, ${high - 1}] está ordenada.`, [], 4);
+    }
+    mergeRegion(0, a.length);
+  } else if (kind === "quick") {
+    function quickRegion(low, high) {
+      if (low >= high) { if (low === high) fixed.add(low); return; }
+      const pivotValue = a[high];
+      let boundary = low;
+      const aux = `Região em análise: posições ${low} a ${high}. Pivô: ${format(pivotValue)}.`;
+      emit(`Escolha ${format(pivotValue)}, o último valor, como pivô.`, [high], 0, { pivot: high, aux });
+      for (let j = low; j < high; j++) {
+        comparisons++;
+        emit(`Compare ${format(a[j])} com o pivô ${format(pivotValue)}.`, [j], 1, { pivot: high, aux });
+        if (a[j] <= pivotValue) {
+          swap(boundary, j);
+          emit(`O valor é menor ou igual ao pivô. Amplie a região aceita até a posição ${boundary}.`, [boundary, j], 2, { pivot: high, aux });
+          boundary++;
+        }
+      }
+      swap(boundary, high); fixed.add(boundary);
+      emit(`Coloque o pivô ${format(pivotValue)} na posição ${boundary}. Sua posição está definitiva.`, [], 3, { aux });
+      emit("Repita o processo nas regiões à esquerda e à direita do pivô.", [], 4);
+      quickRegion(low, boundary - 1); quickRegion(boundary + 1, high);
+    }
+    quickRegion(0, a.length - 1);
+  } else if (kind === "heap") {
+    function sink(root, size) {
+      while (2 * root + 1 < size) {
+        let child = 2 * root + 1;
+        const aux = `Heap ativo: posições 0 a ${size - 1}. Filhos de r: 2r + 1 e 2r + 2.`;
+        if (child + 1 < size) {
+          comparisons++;
+          emit(`Compare os filhos ${format(a[child])} e ${format(a[child + 1])} para escolher o maior.`, [child, child + 1], 1, { aux });
+          if (a[child + 1] > a[child]) child++;
+        }
+        comparisons++;
+        emit(`Compare o pai ${format(a[root])} com o maior filho, ${format(a[child])}.`, [root, child], 1, { aux });
+        if (a[root] >= a[child]) { emit("O pai já é maior ou igual. A descida pode parar.", [root], 2, { aux }); break; }
+        swap(root, child);
+        emit("O filho maior sobe. Continue reparando a árvore a partir da posição do antigo pai.", [root, child], 2, { aux });
+        root = child;
+      }
+    }
+    if (a.length > 1) emit("Construa o heap máximo, começando pelos últimos pais.", [], 0);
+    for (let root = Math.floor(a.length / 2) - 1; root >= 0; root--) sink(root, a.length);
+    for (let end = a.length - 1; end > 0; end--) {
+      swap(0, end); fixed.add(end);
+      emit(`Leve o maior à posição ${end} e retire essa posição do heap.`, [0], 3);
+      sink(0, end);
+      emit("O heap restante foi reparado. O próximo maior está na raiz.", end > 1 ? [0] : [], 4);
+    }
+  } else { throw new Error(`Unknown algorithm: ${kind}`); }
+  for (let i = 0; i < a.length; i++) fixed.add(i);
+  emit(`Concluído: [${a.map(format).join("; ")}]. ${comparisons} comparações e ${moves} movimentações nesta convenção.`);
+  return { result: a, comparisons, moves, frames };
+}
+
+const datasets = {
+  random: [7, 3, 8, 2, 6, 1, 5, 4], sorted: [1, 2, 3, 4, 5, 6, 7, 8],
+  reverse: [8, 7, 6, 5, 4, 3, 2, 1], nearly: [1, 2, 4, 3, 5, 6, 8, 7],
+  duplicates: [4, 2, 4, 1, 2, 4, 1, 2], equal: [4, 4, 4, 4, 4, 4, 4, 4], empty: [], single: [5]
+};
+let inputValues = datasets.random.slice();
+let trace = null;
+let frameIndex = 0;
+let playbackTimer = null;
+
+function stopPlayback() {
+  if (playbackTimer !== null) clearInterval(playbackTimer);
+  playbackTimer = null;
+  $("play").textContent = "▶ Reproduzir";
+  $("play").setAttribute("aria-pressed", "false");
+}
+
+function renderFrame() {
+  const frame = trace.frames[frameIndex];
+  const minimum = Math.min(...inputValues), maximum = Math.max(...inputValues);
+  const span = Math.max(1, maximum - minimum);
+  const bars = $("bars");
+  const labelLength = Math.max(1, ...inputValues.map((value) => format(value).length));
+  bars.style.minWidth = `${inputValues.length * Math.max(26, labelLength * 7 + 5)}px`;
+  bars.replaceChildren();
+  if (!frame.values.length) {
+    const empty = document.createElement("div"); empty.className = "empty-bars";
+    empty.textContent = "[ ] · Um vetor vazio já está ordenado."; bars.append(empty);
+  }
+  frame.values.forEach((value, index) => {
+    const slot = document.createElement("div"); slot.className = "bar-slot";
+    const bar = document.createElement("div"); bar.className = "bar";
+    const height = inputValues.length && maximum === minimum ? 125 : 34 + ((value - minimum) / span) * 156;
+    bar.style.height = `${height}px`;
+    if (frame.fixed.includes(index)) bar.classList.add("fixed");
+    else if (frame.pivot === index) bar.classList.add("pivot");
+    else if (frame.active.includes(index)) bar.classList.add("active");
+    if (frame.gap === index) bar.classList.add("hole");
+    const label = document.createElement("span"); label.className = "bar-label";
+    label.textContent = frame.gap === index ? "·" : format(value);
+    bar.title = `Posição ${index}: ${frame.gap === index ? "espaço livre" : format(value)}`;
+    bar.append(label);
+    const position = document.createElement("span"); position.className = "bar-index"; position.textContent = index;
+    slot.append(bar, position); bars.append(slot);
+  });
+  bars.setAttribute("aria-label", `Vetor na etapa ${frameIndex}: [${frame.values.map((value, i) => frame.gap === i ? "espaço livre" : format(value)).join("; ")}]. ${frame.aux}`);
+  $("comparison-count").textContent = format(frame.comparisons);
+  $("movement-count").textContent = format(frame.moves);
+  $("sim-message").textContent = frame.message;
+  $("sim-aux").textContent = frame.aux;
+  $("timeline").value = frameIndex;
+  $("step-count").textContent = `${frameIndex} / ${trace.frames.length - 1}`;
+  $("previous").disabled = frameIndex === 0;
+  $("restart").disabled = frameIndex === 0;
+  $("next").disabled = frameIndex === trace.frames.length - 1;
+  $("play").disabled = inputValues.length < 2;
+  Array.from($("pseudocode").children).forEach((line, index) => line.classList.toggle("current", index === frame.line));
+}
+
+function resetSimulation() {
+  stopPlayback(); frameIndex = 0;
+  const kind = $("algorithm").value, info = algorithmInfo[kind];
+  trace = traceSort(kind, inputValues);
+  $("timeline").max = trace.frames.length - 1;
+  $("sim-title").textContent = info.title;
+  $("sim-variant").textContent = info.variant;
+  $("idea-title").textContent = info.translation;
+  $("idea-text").textContent = info.idea;
+  $("idea-observe").textContent = info.observe;
+  $("idea-invariant").textContent = info.invariant;
+  $("idea-cost").textContent = info.cost;
+  $("idea-source").href = info.source;
+  $("idea-source").textContent = info.sourceLabel;
+  $("pseudocode").innerHTML = info.code.map((line) => `<li>${escapeHtml(line)}</li>`).join("");
+  $("compare-input-label").textContent = `[${inputValues.join(", ")}]`;
+  $("operation-results").replaceChildren();
+  renderFrame();
+}
+
+function applyCustomInput() {
+  let raw = $("custom-input").value.trim();
+  if (raw.startsWith("[") && raw.endsWith("]")) raw = raw.slice(1, -1).trim();
+  const tokens = raw ? raw.split(/[\s,]+/) : [];
+  const numeric = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
+  const values = tokens.map(Number);
+  const error = values.length > 16 ? "Use até 16 valores para que cada passo continue legível." :
+    tokens.some((token) => !numeric.test(token)) ? "Digite apenas números separados por vírgula ou espaço. Use ponto para decimais." :
+    values.some((value) => !Number.isFinite(value) || value < -99 || value > 99) ? "Use valores entre -99 e 99." : "";
+  $("input-error").hidden = !error;
+  $("input-error").textContent = error;
+  $("custom-input").setAttribute("aria-invalid", String(Boolean(error)));
+  if (error) return;
+  inputValues = values;
+  if (!$("dataset").querySelector('option[value="custom"]')) {
+    const custom = document.createElement("option"); custom.value = "custom"; custom.textContent = "Personalizada"; $("dataset").append(custom);
+  }
+  $("dataset").value = "custom";
+  resetSimulation();
+}
+
+$("algorithm").addEventListener("change", resetSimulation);
+$("dataset").addEventListener("change", () => {
+  if ($("dataset").value === "custom") return;
+  inputValues = datasets[$("dataset").value].slice();
+  $("custom-input").value = inputValues.join(", ");
+  $("input-error").hidden = true; $("custom-input").setAttribute("aria-invalid", "false"); resetSimulation();
+});
+$("apply-input").addEventListener("click", applyCustomInput);
+$("custom-input").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); applyCustomInput(); } });
+$("restart").addEventListener("click", () => { stopPlayback(); frameIndex = 0; renderFrame(); });
+$("previous").addEventListener("click", () => { stopPlayback(); frameIndex = Math.max(0, frameIndex - 1); renderFrame(); });
+$("next").addEventListener("click", () => { stopPlayback(); frameIndex = Math.min(trace.frames.length - 1, frameIndex + 1); renderFrame(); });
+$("timeline").addEventListener("input", () => { stopPlayback(); frameIndex = Number($("timeline").value); renderFrame(); });
+function startPlayback() {
+  if (inputValues.length < 2) return;
+  if (frameIndex >= trace.frames.length - 1) frameIndex = 0;
+  $("play").textContent = "Ⅱ Pausar"; $("play").setAttribute("aria-pressed", "true");
+  renderFrame();
+  playbackTimer = setInterval(() => {
+    if (frameIndex < trace.frames.length - 1) frameIndex++;
+    renderFrame();
+    if (frameIndex === trace.frames.length - 1) stopPlayback();
+  }, Number($("speed").value));
+}
+$("play").addEventListener("click", () => { if (playbackTimer !== null) stopPlayback(); else startPlayback(); });
+$("speed").addEventListener("change", () => { if (playbackTimer !== null) { stopPlayback(); startPlayback(); } });
+
+const comparisonRows = [
+  ["bubble", "Bubble", "Trocar vizinhos", "Θ(n)", "Θ(n²)", "Θ(n²)", "O(1)", "Sim", "Sim"],
+  ["selection", "Selection", "Buscar o menor", "Θ(n²)", "Θ(n²)", "Θ(n²)", "O(1)", "Não", "Sim"],
+  ["insertion", "Insertion", "Inserir no prefixo", "Θ(n)", "Θ(n²)", "Θ(n²)", "O(1)", "Sim", "Sim"],
+  ["merge", "Merge", "Intercalar metades", "Θ(n log n)", "Θ(n log n)", "Θ(n log n)", "Θ(n)", "Sim", "Não"],
+  ["quick", "Quick", "Particionar por pivô", "Θ(n log n)", "Θ(n log n)", "Θ(n²)", "Θ(log n) a Θ(n)", "Não", "Não, inclui pilha"],
+  ["heap", "Heap", "Retirar o maior", "Θ(n), todos iguais*", "Θ(n log n)", "Θ(n log n)", "O(1)", "Não", "Sim"],
+  ["shell", "Shell", "Inserir com intervalos", "Depende dos intervalos", "Depende dos intervalos", "Depende dos intervalos", "O(1)", "Não", "Sim"],
+  ["counting", "Counting", "Contar chaves inteiras", "Θ(n + k)", "Θ(n + k)", "Θ(n + k)", "Θ(n + k)", "Sim, nesta versão", "Não"],
+  ["radix", "Radix", "Distribuir por dígito", "Θ(d(n + b))", "Θ(d(n + b))", "Θ(d(n + b))", "Θ(n + b)", "Sim, passagens estáveis", "Não"]
+];
+function renderComparisonTable(filter) {
+  $("comparison-table").innerHTML = comparisonRows.filter((row, index) => filter === "all" || index < 5).map((row) => {
+    const cells = row.slice(1).map((value, index) => `<td${index >= 6 ? ` class="${value.startsWith("Sim") ? "yes" : "no"}"` : ""}>${escapeHtml(value)}</td>`).join("");
+    return `<tr data-algorithm="${row[0]}">${cells}</tr>`;
+  }).join("");
+  document.querySelectorAll("[data-filter]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.filter === filter)));
+}
+document.querySelectorAll("[data-filter]").forEach((button) => button.addEventListener("click", () => renderComparisonTable(button.dataset.filter)));
+
+function runComparison() {
+  const results = Object.keys(algorithmInfo).map((kind) => ({ kind, ...traceSort(kind, inputValues, false) }));
+  const maximum = Math.max(1, ...results.map((result) => result.comparisons));
+  $("operation-results").innerHTML = '<div class="op-row op-header"><span>Método</span><span>Comparações</span><span class="op-value">Comp.</span><span class="op-value">Mov.</span></div>' + results.map((result) => `<div class="op-row"><span>${escapeHtml(algorithmInfo[result.kind].title.replace(" Sort", ""))}</span><div class="growth-track"><div class="op-bar" style="width:${result.comparisons / maximum * 100}%"></div></div><span class="op-value">${format(result.comparisons)}</span><span class="op-value">${format(result.moves)}</span></div>`).join("");
+}
+$("run-comparison").addEventListener("click", runComparison);
+
+function renderGrowth() {
+  const exponent = Number($("growth-input").value), n = 2 ** exponent;
+  $("growth-n").textContent = format(n);
+  [["linear", n], ["log", n * exponent], ["square", n * n]].forEach(([key, value]) => {
+    $(`growth-${key}`).textContent = format(value);
+    $(`growth-${key}-bar`).style.width = `${value / (n * n) * 100}%`;
+  });
+}
+$("growth-input").addEventListener("input", renderGrowth);
+
+function renderStability(unstable) {
+  const a = '<span class="chip a">Ana · 7</span>', b = '<span class="chip b">Bia · 7</span>';
+  $("stability-output").innerHTML = '<span class="chip">Caio · 5</span>' + (unstable ? b + a : a + b);
+  $("stability-explanation").textContent = unstable ? "As notas estão em ordem, mas Bia passou à frente de Ana. Esta saída não preserva o empate." : "As notas estão em ordem e Ana continua antes de Bia. Esta saída preserva o empate.";
+  $("stability-toggle").textContent = unstable ? "Mostrar a ordem estável" : "Mostrar uma ordem instável";
+  $("stability-toggle").setAttribute("aria-pressed", String(unstable));
+}
+$("stability-toggle").addEventListener("click", () => renderStability($("stability-toggle").getAttribute("aria-pressed") !== "true"));
+
+const rubric = [["Concepção e originalidade", 30], ["Análise teórica", 25], ["Corretude e experimentos", 25], ["Documentação e defesa", 10], ["Autoria e pensamento crítico", 10]];
+$("rubric").innerHTML = rubric.map(([label, value]) => `<div class="rubric-row"><span>${label}</span><strong>${value}%</strong></div><div class="rubric-meter" aria-hidden="true"><i style="width:${value / 30 * 100}%"></i></div>`).join("");
+
+const checklist = [
+  "Descrevi o mecanismo, suas fontes e as mudanças estruturais.",
+  "Escrevi pseudocódigo e um exemplo numérico passo a passo.",
+  "Justifiquei o invariante, a preservação dos elementos e o término.",
+  "Deduzi melhor, médio e pior caso, com as hipóteses necessárias.",
+  "Analisei a memória da implementação, a estabilidade e o in-place.",
+  "Liguei minha função à suíte completa e validei os cenários exigidos.",
+  "Medi tempo, comparações e movimentações com repetições.",
+  "Comparei com pelo menos dois clássicos e discuti os resultados.",
+  "Incluí a declaração de autoria e uso de IA e as referências.",
+  "Preparei o PDF, o código executável, os testes e instruções para reproduzir."
+];
+const storageKey = "tp1-sorting-guide-checklist-v1";
+let savedChecks = [];
+try { const saved = JSON.parse(localStorage.getItem(storageKey) || "[]"); if (Array.isArray(saved)) savedChecks = saved; } catch { savedChecks = []; }
+$("delivery-checklist").innerHTML = checklist.map((item, index) => `<label class="check-item"><input type="checkbox" data-check="${index}"${savedChecks[index] === true ? " checked" : ""}><span>${item}</span></label>`).join("");
+function updateChecklist(save = true) {
+  const values = Array.from(document.querySelectorAll("[data-check]")).map((input) => input.checked);
+  const count = values.filter(Boolean).length;
+  $("check-count").textContent = `${count} de ${checklist.length}`; $("check-progress").value = count;
+  if (save) {
+    try { localStorage.setItem(storageKey, JSON.stringify(values)); }
+    catch { $("storage-note").textContent = "O navegador não permitiu salvar. As marcações continuam disponíveis enquanto esta página estiver aberta."; }
+  }
+}
+$("delivery-checklist").addEventListener("change", () => updateChecklist());
+
+const questions = [
+  { text: "Uma saída está em ordem, mas perdeu um valor repetido. A ordenação está correta?", choices: ["Sim, porque as posições estão crescentes.", "Não, porque deve preservar os valores e suas quantidades.", "Depende apenas do tempo de execução."], answer: 1, explanation: "Corretude exige ordem e preservação dos elementos. Para [4, 2, 2], a saída deve conter dois valores 2 e um valor 4.", topic: "fundamentos" },
+  { text: "Dizer que T(n) é O(n²) significa, por definição, que estou analisando o pior caso?", choices: ["Sim, O sempre significa pior caso.", "Não. O indica um limite superior; o caso analisado precisa ser informado.", "Não. O sempre significa caso médio."], answer: 1, explanation: "O descreve um limite superior de crescimento. Você pode aplicá-lo ao custo do melhor, do médio ou do pior caso, desde que diga qual função está analisando.", topic: "fundamentos" },
+  { text: "O Selection Sort usual encontra uma lista já ordenada. O que acontece com suas comparações?", choices: ["Caem para zero, porque nenhuma troca é necessária.", "Ficam lineares, porque ele sempre para na primeira passagem.", "Continuam em n(n − 1)/2, porque cada busca percorre a região restante."], answer: 2, explanation: "Poucas trocas não significam poucas comparações. A versão usual ainda procura o menor de cada região, resultando em Θ(n²) mesmo no melhor caso.", topic: "laboratorio" },
+  { text: "Dois registros com a mesma nota trocaram de ordem relativa. O que isso mostra?", choices: ["A execução não preservou a estabilidade para esse empate.", "O algoritmo necessariamente perdeu um elemento.", "As notas necessariamente estão fora de ordem."], answer: 0, explanation: "A sequência pode estar ordenada por nota e conservar todos os registros, mas violar a estabilidade ao inverter pessoas empatadas.", topic: "fundamentos" },
+  { text: "Nesta animação do Quick Sort, o último elemento é sempre o pivô. Como uma entrada ordenada pode afetá-lo?", choices: ["Sempre cria duas metades iguais.", "Pode produzir regiões de tamanho n − 1 e 0 repetidamente, levando a Θ(n²).", "Faz o algoritmo reconhecer a ordem e parar imediatamente."], answer: 1, explanation: "O pivô fica em uma extremidade. O custo das partições pode somar (n − 1) + (n − 2) + … + 1. A variante do pacote usa outra escolha de pivô.", topic: "laboratorio" },
+  { text: "O núcleo de um método usa apenas algumas variáveis, mas a função cria a = list(arr). Qual custo extra precisa ser declarado?", choices: ["A cópia usa Θ(n), mesmo que o núcleo use O(1).", "Nenhum: copiar uma lista tem custo de memória constante.", "Apenas a memória das comparações."], answer: 0, explanation: "A cópia mantém n referências adicionais. Diferencie o espaço do núcleo do algoritmo e o espaço da função completa que você implementou.", topic: "autoria" },
+  { text: "Basta executar test_suite.py sem mudanças para testar automaticamente my_authorial_sort?", choices: ["Sim, ele descobre qualquer função de ordenação na pasta.", "Não. É preciso importar e registrar a função do aluno na suíte.", "Sim, desde que o arquivo de origem tenha o nome student_template.py."], answer: 1, explanation: "A suíte original registra os clássicos e o método de referência. O template tem seus próprios testes básicos. O guia mostra como conectar a função do aluno aos dez cenários da suíte completa.", topic: "entrega" },
+  { text: "Você renomeou as variáveis do Bubble Sort e ele passou em todos os testes. Isso satisfaz a autoria do TP1?", choices: ["Sim, testes aprovados comprovam originalidade.", "Sim, se o nome do método também for novo.", "Não. É uma mudança cosmética; autoria e corretude são requisitos diferentes."], answer: 2, explanation: "O enunciado exige concepção própria ou adaptação estrutural substancial, com origem identificada. Testes apoiam a correção, mas não estabelecem novidade nem substituem a justificativa.", topic: "autoria" }
+];
+let questionIndex = 0;
+const answers = Array(questions.length).fill(null);
+function renderQuizFeedback() {
+  const choice = answers[questionIndex], question = questions[questionIndex], feedback = $("quiz-feedback");
+  feedback.hidden = choice === null;
+  if (choice === null) return;
+  const correct = choice === question.answer;
+  feedback.className = `quiz-feedback ${correct ? "correct" : "incorrect"}`;
+  feedback.replaceChildren();
+  const text = document.createElement("p"); text.textContent = `${correct ? "Correto." : "Vamos retomar a ideia."} ${question.explanation}`;
+  const link = document.createElement("a"); link.href = `#${question.topic}`; link.textContent = "Rever esta explicação";
+  feedback.append(text, link);
+}
+function updateQuizScore() {
+  const completed = answers.filter((answer) => answer !== null).length;
+  const correct = answers.filter((answer, index) => answer === questions[index].answer).length;
+  $("quiz-score").textContent = `${completed} de ${questions.length} respondidas · ${correct} corretas`;
+}
+function renderQuiz() {
+  const question = questions[questionIndex];
+  $("quiz-position").textContent = `Questão ${questionIndex + 1} de ${questions.length}`;
+  $("quiz-question").innerHTML = `<legend>${escapeHtml(question.text)}</legend>` + question.choices.map((choice, index) => `<label class="quiz-option"><input type="radio" name="answer" value="${index}" required${answers[questionIndex] === index ? " checked" : ""}><span>${escapeHtml(choice)}</span></label>`).join("");
+  $("quiz-previous").disabled = questionIndex === 0;
+  $("quiz-next").disabled = questionIndex === questions.length - 1;
+  updateQuizScore(); renderQuizFeedback();
+}
+$("quiz-question").addEventListener("change", () => { answers[questionIndex] = null; $("quiz-feedback").hidden = true; updateQuizScore(); });
+$("quiz-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const selected = $("quiz-question").querySelector('input[name="answer"]:checked');
+  if (!selected) return;
+  answers[questionIndex] = Number(selected.value); updateQuizScore(); renderQuizFeedback();
+});
+$("quiz-previous").addEventListener("click", () => { questionIndex = Math.max(0, questionIndex - 1); renderQuiz(); });
+$("quiz-next").addEventListener("click", () => { questionIndex = Math.min(questions.length - 1, questionIndex + 1); renderQuiz(); });
+
+function showView(focus = false) {
+  const id = window.location.hash.slice(1);
+  const view = document.querySelector(`.view[id="${["trabalho", "fundamentos", "laboratorio", "comparacao", "autoria", "entrega", "revisao"].includes(id) ? id : "trabalho"}"]`);
+  document.querySelectorAll(".view").forEach((section) => { section.hidden = section !== view; });
+  document.querySelectorAll(".nav a").forEach((link) => { if (link.hash === `#${view.id}`) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current"); });
+  if (view.id !== "laboratorio") stopPlayback();
+  if (view.id === "comparacao" && !$("operation-results").children.length) runComparison();
+  if (focus) { view.querySelector("h1").focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: "instant" }); }
+}
+window.addEventListener("hashchange", () => showView(true));
+document.querySelector(".skip").addEventListener("click", (event) => { event.preventDefault(); $("main-content").focus(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopPlayback(); });
+
+renderComparisonTable("baseline"); renderGrowth(); renderStability(false);
+updateChecklist(false); renderQuiz(); resetSimulation(); showView();
+</script>
+</body>
+</html>
